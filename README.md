@@ -5,7 +5,7 @@ A fresh, redesigned Flutter app inspired by emoji battery status bar customizati
 ## Features
 - **First-Time Onboarding Flow:** Splash screen → 3 swipeable Intro slides (first run only) → 20-language Language Picker (first run only, also in Settings) → Main App.
 - **Live Status Bar Studio (5 tabs):**
-  - **Battery:** 156 stickers across 13 categories (`assets/stickers/`), size, percentage toggle/size/color.
+  - **Battery:** 160 stickers across 14 categories (`assets/stickers/`), size, percentage toggle/size/color.
   - **Emoji:** Status emoji, mood follows real battery level, gentle bounce, **11 animated live emoji packs**, and **up to 8 draggable placed stickers**.
   - **Theme:** 14 scenic gradient themes with motifs, 12 solid swatches, opacity slider, and custom gallery photo background.
   - **Icons:** Individual toggles & color/size controls for Mobile Signal (5G/4G/3G/2G), Wi-Fi, Bluetooth, Ringer/Vibrate, Alarm, Hotspot, and notification count badge.

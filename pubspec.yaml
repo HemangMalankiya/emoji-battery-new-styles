@@ -1,7 +1,7 @@
 name: voltmood_app
 description: "VoltMood — Customize your status bar with playful emoji battery characters, scenic themes, animated buddies, and full layout controls."
 publish_to: 'none'
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.11.0
