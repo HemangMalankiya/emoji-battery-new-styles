@@ -1,0 +1,44 @@
+name: voltmood_app
+description: "VoltMood — Customize your status bar with playful emoji battery characters, scenic themes, animated buddies, and full layout controls."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.5.6
+  google_mobile_ads: ^9.3.0
+  in_app_purchase: ^3.3.2
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/stickers/index.json
+    - assets/stickers/LICENSE.txt
+    - assets/stickers/trending/
+    - assets/stickers/doggo/
+    - assets/stickers/kitty/
+    - assets/stickers/teddy/
+    - assets/stickers/christmas/
+    - assets/stickers/halloween/
+    - assets/stickers/love/
+    - assets/stickers/magic/
+    - assets/stickers/dragons/
+    - assets/stickers/heroes/
+    - assets/stickers/space/
+    - assets/stickers/ocean/
+    - assets/stickers/fruit/

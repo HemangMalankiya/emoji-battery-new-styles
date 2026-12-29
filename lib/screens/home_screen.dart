@@ -1,0 +1,374 @@
+import 'package:flutter/material.dart';
+import '../core/localization/app_strings.dart';
+import '../core/models/catalog_data.dart';
+import '../core/services/app_state.dart';
+import '../core/theme/app_theme.dart';
+import '../widgets/common_widgets.dart';
+import '../widgets/live_status_bar_preview.dart';
+import 'paywall_screen.dart';
+import 'saved_screen.dart';
+import 'setup_screen.dart';
+
+class HomeScreen extends StatelessWidget {
+  final AppState state;
+  final VoidCallback onOpenGallery;
+  final ValueChanged<int> onOpenStudio;
+
+  const HomeScreen({
+    super.key,
+    required this.state,
+    required this.onOpenGallery,
+    required this.onOpenStudio,
+  });
+
+  Future<void> _toggleOverlay(BuildContext context, bool value) async {
+    if (value && !state.overlayStatus.accessibilityEnabled) {
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => SetupScreen(state: state)),
+      );
+      await state.refreshOverlayStatus();
+      if (!state.overlayStatus.accessibilityEnabled) return;
+    }
+    await state.updateConfig(state.config.copyWith(enabled: value));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings.of(context, state.languageCode);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final a11yReady = state.overlayStatus.accessibilityEnabled;
+    final featured = state.stickerCategories.isNotEmpty
+        ? state.stickerCategories.first.items.take(8).toList()
+        : const <String>[];
+
+    final quickItems = [
+      (tab: 0, icon: Icons.battery_charging_full_rounded, title: s.tr('tab_battery'), desc: s.tr('desc_battery'), bg: scheme.primaryContainer, fg: scheme.primary),
+      (tab: 1, icon: Icons.mood_rounded, title: s.tr('tab_emoji'), desc: s.tr('desc_emoji'), bg: scheme.secondaryContainer, fg: scheme.secondary),
+      (tab: 2, icon: Icons.palette_outlined, title: s.tr('tab_background'), desc: s.tr('desc_background'), bg: AppTokens.lightAmberContainer, fg: AppTokens.lightAmberText),
+      (tab: 3, icon: Icons.wifi_rounded, title: s.tr('tab_icons'), desc: s.tr('desc_icons'), bg: scheme.surfaceContainerHighest, fg: scheme.onSurface),
+      (tab: 4, icon: Icons.dashboard_customize_outlined, title: s.tr('tab_layout'), desc: s.tr('desc_layout'), bg: scheme.secondaryContainer, fg: scheme.secondary),
+    ];
+
+    return SafeArea(
+      child: RefreshIndicator(
+        onRefresh: state.refreshOverlayStatus,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(AppTokens.s16, AppTokens.s12, AppTokens.s16, AppTokens.s32),
+          children: [
+            // Header row
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.asset('assets/images/app_icon.jpg', width: 40, height: 40, fit: BoxFit.cover),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.tr('app_name'), style: theme.textTheme.headlineSmall),
+                      Text(s.tr('home_subtitle'), style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: s.tr('saved_looks'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => SavedScreen(state: state)),
+                  ),
+                  icon: const Icon(Icons.bookmark_outline_rounded),
+                ),
+                if (!state.isPro)
+                  InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => PaywallScreen(state: state)),
+                    ),
+                    borderRadius: BorderRadius.circular(AppTokens.rPill),
+                    child: ProBadge(label: s.tr('pro_badge')),
+                  ),
+              ],
+            ),
+
+            const SizedBox(height: AppTokens.s20),
+
+            // Live Interactive Status Bar Preview
+            LiveStatusBarPreview(
+              config: state.config,
+              snapshot: state.overlayStatus.snapshot,
+              onTap: () => onOpenStudio(0),
+              hintText: s.tr('preview_hint'),
+            ),
+
+            const SizedBox(height: AppTokens.s16),
+
+            // Master Enable/Disable Switch Card
+            Card(
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                value: state.config.enabled && a11yReady,
+                onChanged: (v) => _toggleOverlay(context, v),
+                secondary: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: (state.config.enabled && a11yReady)
+                        ? scheme.secondaryContainer
+                        : scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    (state.config.enabled && a11yReady)
+                        ? Icons.visibility_rounded
+                        : Icons.visibility_off_outlined,
+                    color: (state.config.enabled && a11yReady)
+                        ? scheme.secondary
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
+                title: Text(s.tr('show_overlay'), style: theme.textTheme.titleMedium),
+                subtitle: Text(
+                  (state.config.enabled && a11yReady)
+                      ? s.tr('overlay_active')
+                      : s.tr('overlay_inactive'),
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+            ),
+
+            // Setup Banner if Accessibility permission is not yet enabled
+            if (!a11yReady) ...[
+              const SizedBox(height: AppTokens.s12),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(AppTokens.rCard),
+                  border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.shield_outlined, color: scheme.primary),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s.tr('setup_needed_title'),
+                            style: theme.textTheme.titleSmall?.copyWith(color: scheme.onPrimaryContainer),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            s.tr('setup_needed_desc'),
+                            style: theme.textTheme.bodySmall?.copyWith(color: scheme.onPrimaryContainer),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => SetupScreen(state: state)),
+                      ),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(48, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                      child: Text(s.tr('setup_btn')),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            // Quick Customize Section
+            SectionHeader(title: s.tr('quick_customize')),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: quickItems.length,
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 200,
+                mainAxisExtent: 82,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+              ),
+              itemBuilder: (context, i) {
+                final item = quickItems[i];
+                return Material(
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(AppTokens.rCard),
+                  child: InkWell(
+                    onTap: () => onOpenStudio(item.tab),
+                    borderRadius: BorderRadius.circular(AppTokens.rCard),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppTokens.rCard),
+                        border: Border.all(color: scheme.outline),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: item.bg,
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Icon(item.icon, size: 20, color: item.fg),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                                Text(
+                                  item.desc,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+
+            // Featured Stickers Horizontal Strip
+            if (featured.isNotEmpty) ...[
+              SectionHeader(
+                title: s.tr('featured_stickers'),
+                actionLabel: s.tr('see_all'),
+                onAction: onOpenGallery,
+              ),
+              SizedBox(
+                height: 88,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: featured.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 10),
+                  itemBuilder: (context, i) {
+                    final asset = featured[i];
+                    final selected = state.config.stickerAsset == asset;
+                    return InkWell(
+                      onTap: () {
+                        state.updateConfig(state.config.copyWith(stickerAsset: asset));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(s.tr('applied_success')), duration: const Duration(seconds: 1)),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        width: 82,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: selected ? scheme.secondaryContainer : scheme.surface,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: selected ? scheme.secondary : scheme.outline,
+                            width: selected ? 2 : 1,
+                          ),
+                        ),
+                        child: Image.asset(asset, fit: BoxFit.contain),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+
+            // Compact Pro Upgrade Card (hidden for Pro users)
+            if (!state.isPro) ...[
+              const SizedBox(height: AppTokens.s24),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => PaywallScreen(state: state)),
+                  ),
+                  child: Stack(
+                    children: [
+                      SizedBox(
+                        height: 120,
+                        width: double.infinity,
+                        child: Image.asset('assets/images/pro_banner.jpg', fit: BoxFit.cover),
+                      ),
+                      Positioned.fill(
+                        child: Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.black.withValues(alpha: 0.45),
+                                Colors.transparent,
+                              ],
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                s.tr('pro_title'),
+                                style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                s.tr('upgrade_sub'),
+                                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
+                              ),
+                              const SizedBox(height: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF5B041),
+                                  borderRadius: BorderRadius.circular(AppTokens.rPill),
+                                ),
+                                child: Text(
+                                  s.tr('upgrade_pro'),
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF2B1B00),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: AppTokens.s16),
+            // Quick preview of scenic themes count to highlight content depth
+            Text(
+              '${state.allStickers.length} stickers · ${CatalogData.scenicThemes.length} themes · ${CatalogData.livePacks.length} animated packs',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
