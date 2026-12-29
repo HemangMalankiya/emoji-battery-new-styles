@@ -1,7 +1,7 @@
-# VoltMood Design System
+# Emoji Battery New Styles Design System
 
 ## Identity
-- **Product:** VoltMood — Playful Emoji Battery & Status Bar Studio
+- **Product:** Emoji Battery New Styles — Playful Emoji Battery & Status Bar Studio
 - **Aesthetic:** Tactile Clay Minimal — warm cream surfaces, deep studio teal, and terracotta coral accents (zero generic AI purple/blue gradients).
 - **Platform:** Material Design 3 (Android phones & tablets with adaptive `NavigationBar` / `NavigationRail`).
 

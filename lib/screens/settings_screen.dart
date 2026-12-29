@@ -218,7 +218,7 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () {
                     SharePlus.instance.share(
                       ShareParams(
-                        text: 'Customize your status bar with VoltMood! Playful emoji batteries, scenic themes, and animated moods.',
+                        text: 'Customize your status bar with Emoji Battery New Styles! Playful emoji batteries, scenic themes, and animated moods.',
                       ),
                     );
                   },
@@ -237,7 +237,7 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => _showPolicySheet(
                     context,
                     s.tr('privacy_policy'),
-                    'VoltMood keeps all your designs, favourites, and saved looks locally on your device. Accessibility permission is strictly limited to drawing your custom status bar overlay with canRetrieveWindowContent disabled. Notification access only counts active notifications and never reads text.',
+                    'Emoji Battery New Styles keeps all your designs, favourites, and saved looks locally on your device. Accessibility permission is strictly limited to drawing your custom status bar overlay with canRetrieveWindowContent disabled. Notification access only counts active notifications and never reads text.',
                   ),
                 ),
                 const Divider(indent: 72),
@@ -247,7 +247,7 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => _showPolicySheet(
                     context,
                     s.tr('terms_of_use'),
-                    'By using VoltMood you agree to only select background photos you own or have permission to use. Subscriptions and one-time purchases are processed securely through Google Play Billing.',
+                    'By using Emoji Battery New Styles you agree to only select background photos you own or have permission to use. Subscriptions and one-time purchases are processed securely through Google Play Billing.',
                   ),
                 ),
                 const Divider(indent: 72),
@@ -257,7 +257,7 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => _showPolicySheet(
                     context,
                     s.tr('ad_consent'),
-                    'Free users see limited, non-intrusive ads served via Google Mobile Ads. VoltMood Pro removes all ads permanently.',
+                    'Free users see limited, non-intrusive ads served via Google Mobile Ads. Emoji Battery Pro removes all ads permanently.',
                   ),
                 ),
                 const Divider(indent: 72),
@@ -273,7 +273,7 @@ class SettingsScreen extends StatelessWidget {
 
           const SizedBox(height: AppTokens.s20),
           Center(
-            child: Text('VoltMood v1.0.0', style: theme.textTheme.bodySmall),
+            child: Text('Emoji Battery New Styles v1.0.0', style: theme.textTheme.bodySmall),
           ),
         ],
       ),

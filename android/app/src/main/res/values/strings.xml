@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">VoltMood</string>
-    <string name="a11y_service_label">VoltMood Status Bar</string>
-    <string name="a11y_service_description">Draws your chosen emoji battery, theme, clock, and status icons on top of the status bar. canRetrieveWindowContent is disabled: VoltMood never reads your screen, messages, or typing, and sends no personal data off your device.</string>
-    <string name="notif_service_label">VoltMood Status Icons</string>
+    <string name="app_name">Emoji Battery New Styles</string>
+    <string name="a11y_service_label">Emoji Battery New Styles Status Bar</string>
+    <string name="a11y_service_description">Draws your chosen emoji battery, theme, clock, and status icons on top of the status bar. canRetrieveWindowContent is disabled: Emoji Battery New Styles never reads your screen, messages, or typing, and sends no personal data off your device.</string>
+    <string name="notif_service_label">Emoji Battery New Styles Icons</string>
 </resources>

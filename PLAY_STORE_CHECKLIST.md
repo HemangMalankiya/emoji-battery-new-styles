@@ -1,4 +1,4 @@
-# Google Play Store Release Checklist — VoltMood
+# Google Play Store Release Checklist — Emoji Battery New Styles
 
 Complete these exact items before uploading your `.aab` to Google Play Console:
 
@@ -32,12 +32,12 @@ Output: `build/app/outputs/bundle/release/app-release.aab`
 ## 5. Accessibility Service Declaration (Required by Google Play)
 Because `BatteryOverlayService` uses `AccessibilityService`, Play Console requires:
 - Confirming the prominent in-app disclosure (`SetupScreen._promptAccessibilityDisclosure`).
-- Recording a short YouTube video (unlisted) showing the disclosure dialog → user tapping Agree → enabling VoltMood Status Bar in Android Accessibility Settings → custom status bar appearing.
+- Recording a short YouTube video (unlisted) showing the disclosure dialog → user tapping Agree → enabling Emoji Battery New Styles Status Bar in Android Accessibility Settings → custom status bar appearing.
 - Declaring that `canRetrieveWindowContent="false"` and no screen data is read or collected.
 
 ## 6. Store Listing Assets
 - **App icon (512×512 PNG):** ready at `assets/images/playstore_icon_512.png`.
 - **Feature Graphic (1024×500):** compose from `assets/images/pro_banner.jpg` / `intro_1.jpg`.
 - **Privacy Policy URL:** host `PRIVACY_POLICY.md` (e.g., GitHub Pages or your website) with a real support email.
-- **Data Safety Form:** declare AdMob (Advertising ID / diagnostics) and confirm VoltMood itself collects zero personal data.
+- **Data Safety Form:** declare AdMob (Advertising ID / diagnostics) and confirm Emoji Battery New Styles itself collects zero personal data.
 - **Open Source License:** `assets/stickers/LICENSE.txt` (MIT License for Microsoft Fluent Emoji) is already bundled and visible in Settings → Open Source Licenses.

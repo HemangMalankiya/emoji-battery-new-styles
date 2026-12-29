@@ -49,7 +49,7 @@ void main() {
     expect(AppStrings.isRtlCode('ar'), isTrue);
     expect(AppStrings.isRtlCode('gu'), isFalse);
     expect(AppStrings('gu').tr('choose_language'), 'ભાષા પસંદ કરો');
-    expect(AppStrings('en').tr('app_name'), 'VoltMood');
+    expect(AppStrings('en').tr('app_name'), 'Emoji Battery New Styles');
   });
 
   test('Catalog exposes 14 scenic themes and 11 live animated packs', () {
@@ -66,7 +66,7 @@ void main() {
     await tester.runAsync(() => state.init(initServices: false));
 
     await tester.pumpWidget(VoltMoodApp(state: state));
-    expect(find.text('VoltMood'), findsOneWidget);
+    expect(find.text('Emoji Battery New Styles'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 2100));
     await tester.pumpAndSettle();
@@ -111,7 +111,7 @@ void main() {
     expect(find.byType(LanguageScreen), findsNothing);
   });
 
-  test('VoltMood dark theme builds with high-contrast tokens', () {
+  test('Emoji Battery New Styles dark theme builds with high-contrast tokens', () {
     final theme = buildVoltMoodTheme(Brightness.dark);
     expect(theme.brightness, Brightness.dark);
     expect(theme.scaffoldBackgroundColor, AppTokens.darkBg);

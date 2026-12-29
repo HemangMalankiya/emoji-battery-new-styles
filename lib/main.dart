@@ -29,7 +29,7 @@ class VoltMoodApp extends StatelessWidget {
       builder: (context, _) {
         final isRtl = AppStrings.isRtlCode(state.languageCode);
         return MaterialApp(
-          title: 'VoltMood',
+          title: 'Emoji Battery New Styles',
           debugShowCheckedModeBanner: false,
           theme: buildVoltMoodTheme(Brightness.light),
           darkTheme: buildVoltMoodTheme(Brightness.dark),

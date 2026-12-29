@@ -84,7 +84,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                     width: 240,
                     height: 240,
                     fit: BoxFit.cover,
-                    semanticLabel: 'VoltMood mascot illustration',
+                    semanticLabel: 'Emoji Battery New Styles mascot illustration',
                   ),
                 ),
               ),
