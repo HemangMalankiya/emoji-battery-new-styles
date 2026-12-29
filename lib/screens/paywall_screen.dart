@@ -25,7 +25,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     if (!started) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Configure Google Play product IDs & Merchant Account in Play Console to enable live payments.'),
+          content: Text('Pro plans are coming soon! For now, unlock stickers anytime with a quick rewarded video.'),
         ),
       );
     }

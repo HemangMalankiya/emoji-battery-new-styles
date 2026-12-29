@@ -1,43 +1,45 @@
 # Google Play Store Release Checklist — Emoji Battery New Styles
 
-Complete these exact items before uploading your `.aab` to Google Play Console:
+## 1. Google AdMob — DONE
+- `android/app/src/main/AndroidManifest.xml` → Live App ID configured (`ca-app-pub-2840730950289723~7035425320`).
+- `lib/core/services/ads_service.dart` → Live Banner, Interstitial, and Rewarded Ad Unit IDs configured.
+- `app-ads.txt`: Not needed separately when using the same AdMob account (`pub-2840730950289723`) and same Play Store developer website domain.
+- Register your phone as a **Test Device** inside AdMob → Settings → Test devices before tapping ads during testing.
 
-## 1. Replace AdMob TEST IDs with Live Production IDs
-- `android/app/src/main/AndroidManifest.xml` → Replace `ca-app-pub-3940256099942544~3347511713` with your real AdMob **App ID**.
-- `lib/core/services/ads_service.dart` → Replace:
-  - `bannerAdUnitId`
-  - `interstitialAdUnitId`
-  - `rewardedAdUnitId`
-- Add Google **UMP SDK** consent form initialization in EU/UK regions if targeting EEA users.
+## 2. Release Keystore Signing — READY (Add 4 GitHub Secrets)
+`android/app/build.gradle.kts` and `.github/workflows/android-build.yml` are already wired for `key.properties` & GitHub Secrets!
+1. Generate your upload keystore locally (keep `.jks` and passwords backed up safely — NEVER commit them to Git):
+   ```bash
+   keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+2. Convert `upload-keystore.jks` to base64:
+   - **macOS/Linux:** `base64 -w 0 upload-keystore.jks` (macOS: `base64 -i upload-keystore.jks | tr -d '\n'`)
+   - **Windows PowerShell:** `[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload-keystore.jks"))`
+3. In GitHub → **Repo → Settings → Secrets and variables → Actions → New repository secret**, add:
+   - `KEYSTORE_BASE64` — base64 output
+   - `KEYSTORE_PASSWORD` — keystore password
+   - `KEY_ALIAS` — `upload`
+   - `KEY_PASSWORD` — key password
+4. Run **Actions → Android Build (APK & AAB) → Run workflow** (or push to `main`). Check the job log for `Build signing mode: RELEASE` and download the Play-Store-ready `emoji-battery-new-styles-aab` artifact!
 
-## 2. Configure Google Play Billing Products
-In **Play Console → Monetize → Products**, create matching IDs:
-- `voltmood_pro_weekly` (Subscription — Weekly, e.g., ₹29 / $0.49)
-- `voltmood_pro_yearly` (Subscription — Yearly, e.g., ₹299 / $4.99)
-- `voltmood_pro_lifetime` (One-time in-app product, e.g., ₹499 / $9.99)
+## 3. Google Play Billing (Optional — Can Enable After Launch)
+When you are ready to accept payments, configure your Merchant Account and create matching IDs in **Play Console → Monetize → Products**:
+- `voltmood_pro_weekly` (Subscription — Weekly)
+- `voltmood_pro_yearly` (Subscription — Yearly)
+- `voltmood_pro_lifetime` (One-time in-app product)
 
-## 3. Configure Release Signing Key
-Generate your upload keystore locally (never commit `.jks` or `key.properties` to Git!):
-```bash
-keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-```
-Wire `key.properties` inside `android/app/build.gradle.kts` `signingConfigs.release`.
-
-## 4. Build Signed App Bundle (`.aab`)
-```bash
-flutter build appbundle --release
-```
-Output: `build/app/outputs/bundle/release/app-release.aab`
-
-## 5. Accessibility Service Declaration (Required by Google Play)
+## 4. Accessibility Service Declaration (Required by Google Play)
 Because `BatteryOverlayService` uses `AccessibilityService`, Play Console requires:
 - Confirming the prominent in-app disclosure (`SetupScreen._promptAccessibilityDisclosure`).
-- Recording a short YouTube video (unlisted) showing the disclosure dialog → user tapping Agree → enabling Emoji Battery New Styles Status Bar in Android Accessibility Settings → custom status bar appearing.
-- Declaring that `canRetrieveWindowContent="false"` and no screen data is read or collected.
+- Recording a short unlisted YouTube video showing: App open → Disclosure dialog → Agree → Android Accessibility Settings → Enable `Emoji Battery New Styles` → Custom status bar appears.
+- Declaring `canRetrieveWindowContent="false"` (no screen data read or collected).
 
-## 6. Store Listing Assets
-- **App icon (512×512 PNG):** ready at `assets/images/playstore_icon_512.png`.
-- **Feature Graphic (1024×500):** compose from `assets/images/pro_banner.jpg` / `intro_1.jpg`.
-- **Privacy Policy URL:** host `PRIVACY_POLICY.md` (e.g., GitHub Pages or your website) with a real support email.
-- **Data Safety Form:** declare AdMob (Advertising ID / diagnostics) and confirm Emoji Battery New Styles itself collects zero personal data.
-- **Open Source License:** `assets/stickers/LICENSE.txt` (MIT License for Microsoft Fluent Emoji) is already bundled and visible in Settings → Open Source Licenses.
+## 5. Store Listing Assets
+- **App icon (512×512 PNG):** `assets/images/playstore_icon_512.png`
+- **Feature Graphic (1024×500 PNG):** `assets/images/playstore_feature_graphic_1024x500.png`
+- **Privacy Policy URL:** Publish `PRIVACY_POLICY.md` on Google Sites (`https://sites.google.com/view/...`) with your real email.
+- **Data Safety Form:** Declare AdMob SDK (Advertising ID, App interactions, Diagnostics for Advertising/Analytics); app itself collects zero personal data.
+- **Ads Declaration:** Yes, contains ads.
+- **Target Audience:** 13+ (recommended for AdMob compliance).
+- **Open Source License:** `assets/stickers/LICENSE.txt` (MIT License for Microsoft Fluent Emoji) is bundled and accessible in Settings → Open Source Licenses.
+- **Closed Testing (if personal account created after Nov 2023):** 12 testers opted in continuously for 14 days before Production access.
