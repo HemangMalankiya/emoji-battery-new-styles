@@ -10,17 +10,16 @@ enum RewardResult {
   dismissed,
 }
 
-/// Centralized AdMob configuration using OFFICIAL Google TEST Ad Unit IDs.
-/// Before publishing to Play Store, replace these IDs with your live AdMob IDs
-/// and update the APPLICATION_ID meta-data inside android/app/src/main/AndroidManifest.xml.
+/// Centralized AdMob configuration using production Android Ad Unit IDs
+/// matching APPLICATION_ID in android/app/src/main/AndroidManifest.xml.
 class AdsService {
   AdsService._();
   static final AdsService instance = AdsService._();
 
-  // Official Google Mobile Ads Android Test Unit IDs
-  static const String bannerAdUnitId = 'ca-app-pub-3940256099942544/6300978111';
-  static const String interstitialAdUnitId = 'ca-app-pub-3940256099942544/1033173712';
-  static const String rewardedAdUnitId = 'ca-app-pub-3940256099942544/5224354917';
+  // Production Google Mobile Ads Android Unit IDs (Emoji Battery New Styles)
+  static const String bannerAdUnitId = 'ca-app-pub-2840730950289723/2311234765';
+  static const String interstitialAdUnitId = 'ca-app-pub-2840730950289723/8188367072';
+  static const String rewardedAdUnitId = 'ca-app-pub-2840730950289723/4621703332';
 
   // Respectful frequency cap: max 1 interstitial per 3 minutes and every 3+ actions.
   static const Duration _interstitialCooldown = Duration(minutes: 3);

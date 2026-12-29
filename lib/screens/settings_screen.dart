@@ -276,7 +276,7 @@ class SettingsScreen extends StatelessWidget {
 
           const SizedBox(height: AppTokens.s20),
           Center(
-            child: Text('Emoji Battery New Styles v1.0.2', style: theme.textTheme.bodySmall),
+            child: Text('Emoji Battery New Styles v1.0.3', style: theme.textTheme.bodySmall),
           ),
         ],
           ),

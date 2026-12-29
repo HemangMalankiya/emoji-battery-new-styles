@@ -16,10 +16,10 @@
         android:supportsRtl="true"
         android:allowBackup="true">
 
-        <!-- Google Mobile Ads TEST App ID — replace with your production AdMob App ID before Play Store release! -->
+        <!-- Google Mobile Ads Production App ID (Emoji Battery New Styles) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-2840730950289723~7035425320" />
 
         <activity
             android:name=".MainActivity"
