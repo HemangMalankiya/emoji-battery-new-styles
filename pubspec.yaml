@@ -30,6 +30,7 @@ flutter:
     - assets/stickers/index.json
     - assets/stickers/LICENSE.txt
     - assets/stickers/trending/
+    - assets/stickers/divine/
     - assets/stickers/doggo/
     - assets/stickers/kitty/
     - assets/stickers/teddy/

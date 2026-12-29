@@ -240,6 +240,7 @@ class CatalogData {
   static bool isStickerPro(String assetPath) {
     final lower = assetPath.toLowerCase();
     if (lower.contains('/trending/') ||
+        lower.contains('/divine/') ||
         lower.contains('/kitty/') ||
         lower.contains('/doggo/') ||
         lower.contains('/teddy/')) {
@@ -255,6 +256,8 @@ class CatalogData {
 
   static String _groupForCategory(String id) {
     switch (id) {
+      case 'divine':
+        return 'Divine';
       case 'doggo':
       case 'kitty':
       case 'teddy':

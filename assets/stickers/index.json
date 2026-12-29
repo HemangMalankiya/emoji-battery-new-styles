@@ -1,239 +1,248 @@
 {
- "version": 1,
- "categories": [
-  {
-   "id": "trending",
-   "title": "🔥 Trending",
-   "items": [
-    "trending/01.webp",
-    "trending/02.webp",
-    "trending/03.webp",
-    "trending/04.webp",
-    "trending/05.webp",
-    "trending/06.webp",
-    "trending/07.webp",
-    "trending/08.webp",
-    "trending/09.webp",
-    "trending/10.webp",
-    "trending/11.webp",
-    "trending/12.webp"
-   ]
-  },
-  {
-   "id": "doggo",
-   "title": "🐶 Doggo",
-   "items": [
-    "doggo/01.webp",
-    "doggo/02.webp",
-    "doggo/03.webp",
-    "doggo/04.webp",
-    "doggo/05.webp",
-    "doggo/06.webp",
-    "doggo/07.webp",
-    "doggo/08.webp",
-    "doggo/09.webp",
-    "doggo/10.webp",
-    "doggo/11.webp",
-    "doggo/12.webp"
-   ]
-  },
-  {
-   "id": "kitty",
-   "title": "🐱 Kitty",
-   "items": [
-    "kitty/01.webp",
-    "kitty/02.webp",
-    "kitty/03.webp",
-    "kitty/04.webp",
-    "kitty/05.webp",
-    "kitty/06.webp",
-    "kitty/07.webp",
-    "kitty/08.webp",
-    "kitty/09.webp",
-    "kitty/10.webp",
-    "kitty/11.webp",
-    "kitty/12.webp"
-   ]
-  },
-  {
-   "id": "teddy",
-   "title": "🐻 Teddy",
-   "items": [
-    "teddy/01.webp",
-    "teddy/02.webp",
-    "teddy/03.webp",
-    "teddy/04.webp",
-    "teddy/05.webp",
-    "teddy/06.webp",
-    "teddy/07.webp",
-    "teddy/08.webp",
-    "teddy/09.webp",
-    "teddy/10.webp",
-    "teddy/11.webp",
-    "teddy/12.webp"
-   ]
-  },
-  {
-   "id": "halloween",
-   "title": "🎃 Halloween",
-   "items": [
-    "halloween/01.webp",
-    "halloween/02.webp",
-    "halloween/03.webp",
-    "halloween/04.webp",
-    "halloween/05.webp",
-    "halloween/06.webp",
-    "halloween/07.webp",
-    "halloween/08.webp",
-    "halloween/09.webp",
-    "halloween/10.webp",
-    "halloween/11.webp",
-    "halloween/12.webp"
-   ]
-  },
-  {
-   "id": "christmas",
-   "title": "🎄 Christmas",
-   "items": [
-    "christmas/01.webp",
-    "christmas/02.webp",
-    "christmas/03.webp",
-    "christmas/04.webp",
-    "christmas/05.webp",
-    "christmas/06.webp",
-    "christmas/07.webp",
-    "christmas/08.webp",
-    "christmas/09.webp",
-    "christmas/10.webp",
-    "christmas/11.webp",
-    "christmas/12.webp"
-   ]
-  },
-  {
-   "id": "love",
-   "title": "💖 Love",
-   "items": [
-    "love/01.webp",
-    "love/02.webp",
-    "love/03.webp",
-    "love/04.webp",
-    "love/05.webp",
-    "love/06.webp",
-    "love/07.webp",
-    "love/08.webp",
-    "love/09.webp",
-    "love/10.webp",
-    "love/11.webp",
-    "love/12.webp"
-   ]
-  },
-  {
-   "id": "magic",
-   "title": "🧙 Magic",
-   "items": [
-    "magic/01.webp",
-    "magic/02.webp",
-    "magic/03.webp",
-    "magic/04.webp",
-    "magic/05.webp",
-    "magic/06.webp",
-    "magic/07.webp",
-    "magic/08.webp",
-    "magic/09.webp",
-    "magic/10.webp",
-    "magic/11.webp",
-    "magic/12.webp"
-   ]
-  },
-  {
-   "id": "dragons",
-   "title": "🐉 Dragons",
-   "items": [
-    "dragons/01.webp",
-    "dragons/02.webp",
-    "dragons/03.webp",
-    "dragons/04.webp",
-    "dragons/05.webp",
-    "dragons/06.webp",
-    "dragons/07.webp",
-    "dragons/08.webp",
-    "dragons/09.webp",
-    "dragons/10.webp",
-    "dragons/11.webp",
-    "dragons/12.webp"
-   ]
-  },
-  {
-   "id": "heroes",
-   "title": "🥷 Heroes",
-   "items": [
-    "heroes/01.webp",
-    "heroes/02.webp",
-    "heroes/03.webp",
-    "heroes/04.webp",
-    "heroes/05.webp",
-    "heroes/06.webp",
-    "heroes/07.webp",
-    "heroes/08.webp",
-    "heroes/09.webp",
-    "heroes/10.webp",
-    "heroes/11.webp",
-    "heroes/12.webp"
-   ]
-  },
-  {
-   "id": "space",
-   "title": "🚀 Space",
-   "items": [
-    "space/01.webp",
-    "space/02.webp",
-    "space/03.webp",
-    "space/04.webp",
-    "space/05.webp",
-    "space/06.webp",
-    "space/07.webp",
-    "space/08.webp",
-    "space/09.webp",
-    "space/10.webp",
-    "space/11.webp",
-    "space/12.webp"
-   ]
-  },
-  {
-   "id": "ocean",
-   "title": "🌊 Ocean",
-   "items": [
-    "ocean/01.webp",
-    "ocean/02.webp",
-    "ocean/03.webp",
-    "ocean/04.webp",
-    "ocean/05.webp",
-    "ocean/06.webp",
-    "ocean/07.webp",
-    "ocean/08.webp",
-    "ocean/09.webp",
-    "ocean/10.webp",
-    "ocean/11.webp",
-    "ocean/12.webp"
-   ]
-  },
-  {
-   "id": "fruit",
-   "title": "🍓 Fruit",
-   "items": [
-    "fruit/01.webp",
-    "fruit/02.webp",
-    "fruit/03.webp",
-    "fruit/04.webp",
-    "fruit/05.webp",
-    "fruit/06.webp",
-    "fruit/07.webp",
-    "fruit/08.webp",
-    "fruit/09.webp",
-    "fruit/10.webp",
-    "fruit/11.webp",
-    "fruit/12.webp"
-   ]
-  }
- ]
+  "version": 1,
+  "categories": [
+    {
+      "id": "trending",
+      "title": "🔥 Trending",
+      "items": [
+        "trending/01.webp",
+        "trending/02.webp",
+        "trending/03.webp",
+        "trending/04.webp",
+        "trending/05.webp",
+        "trending/06.webp",
+        "trending/07.webp",
+        "trending/08.webp",
+        "trending/09.webp",
+        "trending/10.webp",
+        "trending/11.webp",
+        "trending/12.webp"
+      ]
+    },
+    {
+      "id": "divine",
+      "title": "Divine",
+      "items": [
+        "divine/01.webp",
+        "divine/02.webp",
+        "divine/03.webp"
+      ]
+    },
+    {
+      "id": "doggo",
+      "title": "🐶 Doggo",
+      "items": [
+        "doggo/01.webp",
+        "doggo/02.webp",
+        "doggo/03.webp",
+        "doggo/04.webp",
+        "doggo/05.webp",
+        "doggo/06.webp",
+        "doggo/07.webp",
+        "doggo/08.webp",
+        "doggo/09.webp",
+        "doggo/10.webp",
+        "doggo/11.webp",
+        "doggo/12.webp"
+      ]
+    },
+    {
+      "id": "kitty",
+      "title": "🐱 Kitty",
+      "items": [
+        "kitty/01.webp",
+        "kitty/02.webp",
+        "kitty/03.webp",
+        "kitty/04.webp",
+        "kitty/05.webp",
+        "kitty/06.webp",
+        "kitty/07.webp",
+        "kitty/08.webp",
+        "kitty/09.webp",
+        "kitty/10.webp",
+        "kitty/11.webp",
+        "kitty/12.webp"
+      ]
+    },
+    {
+      "id": "teddy",
+      "title": "🐻 Teddy",
+      "items": [
+        "teddy/01.webp",
+        "teddy/02.webp",
+        "teddy/03.webp",
+        "teddy/04.webp",
+        "teddy/05.webp",
+        "teddy/06.webp",
+        "teddy/07.webp",
+        "teddy/08.webp",
+        "teddy/09.webp",
+        "teddy/10.webp",
+        "teddy/11.webp",
+        "teddy/12.webp"
+      ]
+    },
+    {
+      "id": "halloween",
+      "title": "🎃 Halloween",
+      "items": [
+        "halloween/01.webp",
+        "halloween/02.webp",
+        "halloween/03.webp",
+        "halloween/04.webp",
+        "halloween/05.webp",
+        "halloween/06.webp",
+        "halloween/07.webp",
+        "halloween/08.webp",
+        "halloween/09.webp",
+        "halloween/10.webp",
+        "halloween/11.webp",
+        "halloween/12.webp"
+      ]
+    },
+    {
+      "id": "christmas",
+      "title": "🎄 Christmas",
+      "items": [
+        "christmas/01.webp",
+        "christmas/02.webp",
+        "christmas/03.webp",
+        "christmas/04.webp",
+        "christmas/05.webp",
+        "christmas/06.webp",
+        "christmas/07.webp",
+        "christmas/08.webp",
+        "christmas/09.webp",
+        "christmas/10.webp",
+        "christmas/11.webp",
+        "christmas/12.webp"
+      ]
+    },
+    {
+      "id": "love",
+      "title": "💖 Love",
+      "items": [
+        "love/01.webp",
+        "love/02.webp",
+        "love/03.webp",
+        "love/04.webp",
+        "love/05.webp",
+        "love/06.webp",
+        "love/07.webp",
+        "love/08.webp",
+        "love/09.webp",
+        "love/10.webp",
+        "love/11.webp",
+        "love/12.webp"
+      ]
+    },
+    {
+      "id": "magic",
+      "title": "🧙 Magic",
+      "items": [
+        "magic/01.webp",
+        "magic/02.webp",
+        "magic/03.webp",
+        "magic/04.webp",
+        "magic/05.webp",
+        "magic/06.webp",
+        "magic/07.webp",
+        "magic/08.webp",
+        "magic/09.webp",
+        "magic/10.webp",
+        "magic/11.webp",
+        "magic/12.webp"
+      ]
+    },
+    {
+      "id": "dragons",
+      "title": "🐉 Dragons",
+      "items": [
+        "dragons/01.webp",
+        "dragons/02.webp",
+        "dragons/03.webp",
+        "dragons/04.webp",
+        "dragons/05.webp",
+        "dragons/06.webp",
+        "dragons/07.webp",
+        "dragons/08.webp",
+        "dragons/09.webp",
+        "dragons/10.webp",
+        "dragons/11.webp",
+        "dragons/12.webp"
+      ]
+    },
+    {
+      "id": "heroes",
+      "title": "🥷 Heroes",
+      "items": [
+        "heroes/01.webp",
+        "heroes/02.webp",
+        "heroes/03.webp",
+        "heroes/04.webp",
+        "heroes/05.webp",
+        "heroes/06.webp",
+        "heroes/07.webp",
+        "heroes/08.webp",
+        "heroes/09.webp",
+        "heroes/10.webp",
+        "heroes/11.webp",
+        "heroes/12.webp"
+      ]
+    },
+    {
+      "id": "space",
+      "title": "🚀 Space",
+      "items": [
+        "space/01.webp",
+        "space/02.webp",
+        "space/03.webp",
+        "space/04.webp",
+        "space/05.webp",
+        "space/06.webp",
+        "space/07.webp",
+        "space/08.webp",
+        "space/09.webp",
+        "space/10.webp",
+        "space/11.webp",
+        "space/12.webp"
+      ]
+    },
+    {
+      "id": "ocean",
+      "title": "🌊 Ocean",
+      "items": [
+        "ocean/01.webp",
+        "ocean/02.webp",
+        "ocean/03.webp",
+        "ocean/04.webp",
+        "ocean/05.webp",
+        "ocean/06.webp",
+        "ocean/07.webp",
+        "ocean/08.webp",
+        "ocean/09.webp",
+        "ocean/10.webp",
+        "ocean/11.webp",
+        "ocean/12.webp"
+      ]
+    },
+    {
+      "id": "fruit",
+      "title": "🍓 Fruit",
+      "items": [
+        "fruit/01.webp",
+        "fruit/02.webp",
+        "fruit/03.webp",
+        "fruit/04.webp",
+        "fruit/05.webp",
+        "fruit/06.webp",
+        "fruit/07.webp",
+        "fruit/08.webp",
+        "fruit/09.webp",
+        "fruit/10.webp",
+        "fruit/11.webp",
+        "fruit/12.webp"
+      ]
+    }
+  ]
 }
