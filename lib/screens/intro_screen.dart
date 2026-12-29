@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/localization/app_strings.dart';
 import '../core/services/app_state.dart';
 import '../core/theme/app_theme.dart';
+import '../widgets/ad_banner_slot.dart';
 import 'language_screen.dart';
 
 class IntroScreen extends StatefulWidget {
@@ -73,7 +74,7 @@ class _IntroScreenState extends State<IntroScreen> {
           children: [
             // Top bar with Skip button
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppTokens.s16, vertical: AppTokens.s8),
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.s16, vertical: AppTokens.s4),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -85,7 +86,7 @@ class _IntroScreenState extends State<IntroScreen> {
               ),
             ),
 
-            // 3 swipeable intro slides
+            // 3 swipeable responsive intro slides
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
@@ -95,46 +96,52 @@ class _IntroScreenState extends State<IntroScreen> {
                   final item = _pages[index];
                   return LayoutBuilder(
                     builder: (context, constraints) {
-                      final compact = constraints.maxHeight < 520;
-                      return SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(horizontal: AppTokens.s24),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  maxWidth: 380,
-                                  maxHeight: compact ? 220 : 300,
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(28),
-                                  child: Image.asset(
-                                    item.image,
-                                    fit: BoxFit.contain,
-                                    semanticLabel: s.tr(item.titleKey),
+                      final compact = constraints.maxHeight < 460;
+                      return Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(horizontal: AppTokens.s24),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 460),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: compact ? 220 : 320,
+                                    maxHeight: compact ? 170 : 250,
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(24),
+                                    child: Image.asset(
+                                      item.image,
+                                      fit: BoxFit.contain,
+                                      semanticLabel: s.tr(item.titleKey),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              SizedBox(height: compact ? AppTokens.s20 : AppTokens.s32),
-                              Text(
-                                s.tr(item.titleKey),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineMedium,
-                              ),
-                              const SizedBox(height: AppTokens.s12),
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 340),
-                                child: Text(
-                                  s.tr(item.descKey),
+                                SizedBox(height: compact ? AppTokens.s16 : AppTokens.s24),
+                                Text(
+                                  s.tr(item.titleKey),
                                   textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodyLarge?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
+                                  style: theme.textTheme.headlineMedium?.copyWith(
+                                    fontSize: compact ? 20 : 22,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(height: AppTokens.s12),
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(maxWidth: 340),
+                                  child: Text(
+                                    s.tr(item.descKey),
+                                    textAlign: TextAlign.center,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontSize: compact ? 13 : 14.5,
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       );
@@ -146,40 +153,47 @@ class _IntroScreenState extends State<IntroScreen> {
 
             // Indicators + Next / Get Started CTA
             Padding(
-              padding: const EdgeInsets.fromLTRB(AppTokens.s24, AppTokens.s12, AppTokens.s24, AppTokens.s24),
-              child: Row(
-                children: [
-                  Row(
-                    children: List.generate(_pages.length, (i) {
-                      final active = i == _page;
-                      return AnimatedContainer(
-                        duration: AppTokens.fast,
-                        margin: const EdgeInsets.only(right: 8),
-                        height: 8,
-                        width: active ? 26 : 8,
-                        decoration: BoxDecoration(
-                          color: active ? theme.colorScheme.primary : theme.colorScheme.outline,
-                          borderRadius: BorderRadius.circular(AppTokens.rPill),
-                        ),
-                      );
-                    }),
-                  ),
-                  const Spacer(),
-                  FilledButton.icon(
-                    onPressed: _next,
-                    icon: Icon(
-                      isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
-                      size: 18,
+              padding: const EdgeInsets.fromLTRB(AppTokens.s24, AppTokens.s8, AppTokens.s24, AppTokens.s12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Row(
+                  children: [
+                    Row(
+                      children: List.generate(_pages.length, (i) {
+                        final active = i == _page;
+                        return AnimatedContainer(
+                          duration: AppTokens.fast,
+                          margin: const EdgeInsets.only(right: 8),
+                          height: 8,
+                          width: active ? 24 : 8,
+                          decoration: BoxDecoration(
+                            color: active ? theme.colorScheme.primary : theme.colorScheme.outline,
+                            borderRadius: BorderRadius.circular(AppTokens.rPill),
+                          ),
+                        );
+                      }),
                     ),
-                    label: Text(isLast ? s.tr('get_started') : s.tr('next')),
-                    iconAlignment: IconAlignment.end,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                    const Spacer(),
+                    FilledButton.icon(
+                      onPressed: _next,
+                      icon: Icon(
+                        isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
+                        size: 18,
+                      ),
+                      label: Text(isLast ? s.tr('get_started') : s.tr('next')),
+                      iconAlignment: IconAlignment.end,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(48, 46),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+
+            // Bottom Banner Ad slot on all 3 intro screens (hidden for Pro users)
+            AdBannerSlot(isPro: widget.state.isPro),
           ],
         ),
       ),

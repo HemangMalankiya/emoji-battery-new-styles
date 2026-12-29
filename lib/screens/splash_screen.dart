@@ -61,73 +61,96 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final disableMotion = MediaQuery.disableAnimationsOf(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final heroSize = (screenWidth * 0.56).clamp(160.0, 230.0);
 
     return Scaffold(
       backgroundColor: isDark ? AppTokens.darkBg : AppTokens.lightBg,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppTokens.s24, vertical: AppTokens.s20),
-          child: Column(
-            children: [
-              const Spacer(flex: 2),
-              ScaleTransition(
-                scale: disableMotion
-                    ? const AlwaysStoppedAnimation(1.0)
-                    : CurvedAnimation(
-                        parent: _controller,
-                        curve: const Interval(0.0, 0.55, curve: Curves.easeOutBack),
-                      ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(36),
-                  child: Image.asset(
-                    'assets/images/splash_hero.jpg',
-                    width: 240,
-                    height: 240,
-                    fit: BoxFit.cover,
-                    semanticLabel: 'Emoji Battery New Styles mascot illustration',
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppTokens.s24),
-              Text(
-                s.tr('app_name'),
-                style: theme.textTheme.displaySmall?.copyWith(
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: AppTokens.s8),
-              Text(
-                s.tr('splash_tagline'),
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const Spacer(flex: 3),
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, _) {
-                  return ClipRRect(
-                    borderRadius: BorderRadius.circular(AppTokens.rPill),
-                    child: SizedBox(
-                      width: 148,
-                      height: 6,
-                      child: LinearProgressIndicator(
-                        value: disableMotion ? 0.85 : _controller.value,
-                        backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                        color: theme.colorScheme.secondary,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.s24, vertical: AppTokens.s20),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: (constraints.maxHeight - 40).clamp(0, double.infinity)),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const SizedBox(height: AppTokens.s32),
+                    ScaleTransition(
+                      scale: disableMotion
+                          ? const AlwaysStoppedAnimation(1.0)
+                          : CurvedAnimation(
+                              parent: _controller,
+                              curve: const Interval(0.0, 0.55, curve: Curves.easeOutBack),
+                            ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(32),
+                        child: Image.asset(
+                          'assets/images/splash_hero.jpg',
+                          width: heroSize,
+                          height: heroSize,
+                          fit: BoxFit.cover,
+                          semanticLabel: 'Emoji Battery New Styles mascot illustration',
+                        ),
                       ),
                     ),
-                  );
-                },
-              ),
-              const SizedBox(height: AppTokens.s12),
-              if (!widget.state.isPro)
-                Text(
-                  s.tr('splash_ads_note'),
-                  style: theme.textTheme.bodySmall,
+                    const SizedBox(height: AppTokens.s20),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: Text(
+                        s.tr('app_name'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.s8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 280),
+                      child: Text(
+                        s.tr('splash_tagline'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 13.5,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppTokens.s40),
+                    AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) {
+                        return ClipRRect(
+                          borderRadius: BorderRadius.circular(AppTokens.rPill),
+                          child: SizedBox(
+                            width: 140,
+                            height: 5,
+                            child: LinearProgressIndicator(
+                              value: disableMotion ? 0.85 : _controller.value,
+                              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                              color: theme.colorScheme.secondary,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: AppTokens.s12),
+                    if (!widget.state.isPro)
+                      Text(
+                        s.tr('splash_ads_note'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                      ),
+                  ],
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),

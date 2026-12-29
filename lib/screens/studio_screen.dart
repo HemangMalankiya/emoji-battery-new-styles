@@ -8,6 +8,7 @@ import '../core/services/app_state.dart';
 import '../core/theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/live_status_bar_preview.dart';
+import '../widgets/reward_gate.dart';
 import 'paywall_screen.dart';
 
 class StudioScreen extends StatefulWidget {
@@ -117,90 +118,102 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
     final cfg = widget.state.config;
 
     return SafeArea(
-      child: Column(
-        children: [
-          // Top Header + Live Preview (pinned!)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppTokens.s16, AppTokens.s12, AppTokens.s16, AppTokens.s8),
-            child: Column(
-              children: [
-                Row(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Column(
+            children: [
+              // Top Header + Live Preview (pinned!)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppTokens.s16, AppTokens.s12, AppTokens.s16, AppTokens.s8),
+                child: Column(
                   children: [
-                    Expanded(child: Text(s.tr('nav_studio'), style: theme.textTheme.headlineMedium)),
-                    IconButton(
-                      onPressed: _confirmReset,
-                      tooltip: s.tr('reset'),
-                      icon: const Icon(Icons.refresh_rounded),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            s.tr('nav_studio'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.headlineSmall,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _confirmReset,
+                          tooltip: s.tr('reset'),
+                          icon: const Icon(Icons.refresh_rounded),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: _saveLookDialog,
+                          icon: const Icon(Icons.bookmark_add_outlined, size: 17),
+                          label: Text(s.tr('save_look')),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(44, 38),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        FilledButton(
+                          onPressed: () async {
+                            await widget.state.updateConfig(cfg);
+                            await AdsService.instance.maybeShowInterstitial(isPro: widget.state.isPro);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(s.tr('applied_success'))),
+                              );
+                            }
+                          },
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(44, 38),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          child: Text(s.tr('apply')),
+                        ),
+                      ],
                     ),
-                    OutlinedButton.icon(
-                      onPressed: _saveLookDialog,
-                      icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                      label: Text(s.tr('save_look')),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(48, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    FilledButton(
-                      onPressed: () async {
-                        await widget.state.updateConfig(cfg);
-                        await AdsService.instance.maybeShowInterstitial(isPro: widget.state.isPro);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(s.tr('applied_success'))),
-                          );
-                        }
-                      },
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(48, 40),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                      ),
-                      child: Text(s.tr('apply')),
+                    const SizedBox(height: AppTokens.s12),
+                    LiveStatusBarPreview(
+                      config: cfg,
+                      snapshot: widget.state.overlayStatus.snapshot,
+                      interactive: true,
+                      hintText: cfg.stickers.isNotEmpty ? s.tr('preview_hint') : null,
+                      onStickersChanged: (next) =>
+                          widget.state.updateConfig(cfg.copyWith(stickers: next)),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppTokens.s12),
-                LiveStatusBarPreview(
-                  config: cfg,
-                  snapshot: widget.state.overlayStatus.snapshot,
-                  interactive: true,
-                  hintText: cfg.stickers.isNotEmpty ? s.tr('preview_hint') : null,
-                  onStickersChanged: (next) =>
-                      widget.state.updateConfig(cfg.copyWith(stickers: next)),
-                ),
-              ],
-            ),
-          ),
+              ),
 
-          // 5 Editor Tabs
-          TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [
-              Tab(text: s.tr('tab_battery')),
-              Tab(text: s.tr('tab_emoji')),
-              Tab(text: s.tr('tab_background')),
-              Tab(text: s.tr('tab_icons')),
-              Tab(text: s.tr('tab_layout')),
+              // 5 Editor Tabs
+              TabBar(
+                controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
+                tabs: [
+                  Tab(text: s.tr('tab_battery')),
+                  Tab(text: s.tr('tab_emoji')),
+                  Tab(text: s.tr('tab_background')),
+                  Tab(text: s.tr('tab_icons')),
+                  Tab(text: s.tr('tab_layout')),
+                ],
+              ),
+              const Divider(height: 1),
+
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    _buildBatteryTab(s, cfg),
+                    _buildEmojiTab(s, cfg),
+                    _buildThemeTab(s, cfg),
+                    _buildIconsTab(s, cfg),
+                    _buildLayoutTab(s, cfg),
+                  ],
+                ),
+              ),
             ],
           ),
-          const Divider(height: 1),
-
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildBatteryTab(s, cfg),
-                _buildEmojiTab(s, cfg),
-                _buildThemeTab(s, cfg),
-                _buildIconsTab(s, cfg),
-                _buildLayoutTab(s, cfg),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -223,7 +236,15 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
               final selected = cfg.stickerAsset == asset;
               final scheme = Theme.of(context).colorScheme;
               return InkWell(
-                onTap: () => widget.state.updateConfig(cfg.copyWith(stickerAsset: asset)),
+                onTap: () async {
+                  final ok = await RewardGate.ensureUnlocked(
+                    context,
+                    state: widget.state,
+                    itemKey: asset,
+                  );
+                  if (!ok) return;
+                  await widget.state.updateConfig(cfg.copyWith(stickerAsset: asset));
+                },
                 borderRadius: BorderRadius.circular(14),
                 child: Container(
                   width: 72,
@@ -345,14 +366,14 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
                   selected: selected,
                   onSelected: (_) async {
                     if (locked) {
-                      final ok = await AdsService.instance.showRewardedUnlock();
-                      if (ok) {
-                        await widget.state.grantRewardUnlock('live_${pack.id}');
-                        await widget.state.updateConfig(cfg.copyWith(livePackId: pack.id));
-                      }
-                    } else {
-                      await widget.state.updateConfig(cfg.copyWith(livePackId: pack.id));
+                      final ok = await RewardGate.ensureUnlocked(
+                        context,
+                        state: widget.state,
+                        itemKey: 'live_${pack.id}',
+                      );
+                      if (!ok) return;
                     }
+                    await widget.state.updateConfig(cfg.copyWith(livePackId: pack.id));
                   },
                 );
               },
@@ -396,16 +417,22 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
           runSpacing: 8,
           children: emojis.map((e) {
             return InkWell(
-              onTap: () {
+              onTap: () async {
                 if (cfg.stickers.length >= 8) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(s.tr('max_eight'))),
                   );
                   return;
                 }
+                final ok = await RewardGate.ensureUnlocked(
+                  context,
+                  state: widget.state,
+                  itemKey: 'placed_emoji_$e',
+                );
+                if (!ok) return;
                 final x = 0.25 + (cfg.stickers.length * 0.08).clamp(0.0, 0.55);
                 final list = [...cfg.stickers, PlacedSticker(emoji: e, x: x, y: 0.5, size: 16)];
-                widget.state.updateConfig(cfg.copyWith(stickers: list, emoji: e));
+                await widget.state.updateConfig(cfg.copyWith(stickers: list, emoji: e));
               },
               borderRadius: BorderRadius.circular(12),
               child: Container(
@@ -461,9 +488,12 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
             return InkWell(
               onTap: () async {
                 if (locked) {
-                  final ok = await AdsService.instance.showRewardedUnlock();
+                  final ok = await RewardGate.ensureUnlocked(
+                    context,
+                    state: widget.state,
+                    itemKey: 'theme_${t.id}',
+                  );
                   if (!ok) return;
-                  await widget.state.grantRewardUnlock('theme_${t.id}');
                 }
                 await widget.state.updateConfig(
                   cfg.copyWith(

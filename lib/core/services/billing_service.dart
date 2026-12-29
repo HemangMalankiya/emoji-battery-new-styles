@@ -20,7 +20,7 @@ class ProPlan {
   });
 }
 
-/// Google Play Billing wrapper for VoltMood Pro (low-price consumer plans).
+/// Google Play Billing wrapper for Emoji Battery Pro (low-price consumer plans).
 /// Configure the matching product IDs in Google Play Console before production release.
 class BillingService {
   BillingService._();

@@ -5,15 +5,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:voltmood_app/core/localization/app_strings.dart';
 import 'package:voltmood_app/core/models/catalog_data.dart';
 import 'package:voltmood_app/core/models/status_bar_config.dart';
+import 'package:voltmood_app/core/services/ads_service.dart';
 import 'package:voltmood_app/core/services/app_state.dart';
 import 'package:voltmood_app/core/theme/app_theme.dart';
 import 'package:voltmood_app/main.dart';
 import 'package:voltmood_app/screens/intro_screen.dart';
 import 'package:voltmood_app/screens/language_screen.dart';
 import 'package:voltmood_app/screens/main_shell.dart';
+import 'package:voltmood_app/screens/paywall_screen.dart';
+import 'package:voltmood_app/widgets/reward_gate.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  tearDown(() {
+    AdsService.instance.internetCheckerOverride = null;
+  });
 
   test('StatusBarConfig round-trip JSON preserves key customization fields', () {
     const original = StatusBarConfig(
@@ -56,6 +63,7 @@ void main() {
     expect(CatalogData.scenicThemes.length, 14);
     expect(CatalogData.livePacks.length, 11);
     expect(CatalogData.isStickerPro('assets/stickers/kitty/01.webp'), isFalse);
+    expect(CatalogData.isStickerPro('assets/stickers/divine/01.webp'), isFalse);
     expect(CatalogData.isStickerPro('assets/stickers/dragons/09.webp'), isTrue);
   });
 
@@ -109,6 +117,101 @@ void main() {
     expect(find.byType(MainShell), findsOneWidget);
     expect(find.byType(IntroScreen), findsNothing);
     expect(find.byType(LanguageScreen), findsNothing);
+  });
+
+  testWidgets('PaywallScreen close button reliably pops route on small phone', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState();
+    addTearDown(state.dispose);
+    await tester.runAsync(() => state.init(initServices: false));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildVoltMoodTheme(Brightness.light),
+        home: Builder(
+          builder: (ctx) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(ctx).push(
+                  MaterialPageRoute(builder: (_) => PaywallScreen(state: state)),
+                ),
+                child: const Text('Open Paywall'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open Paywall'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaywallScreen), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaywallScreen), findsNothing);
+    expect(find.text('Open Paywall'), findsOneWidget);
+  });
+
+  testWidgets('RewardGate blocks offline free user but allows Pro offline', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    AdsService.instance.internetCheckerOverride = () async => false;
+    final state = AppState();
+    addTearDown(state.dispose);
+    await tester.runAsync(() => state.init(initServices: false));
+
+    bool? freeResult;
+    bool? proResult;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (ctx) => Scaffold(
+            body: Column(
+              children: [
+                TextButton(
+                  onPressed: () async {
+                    freeResult = await RewardGate.ensureUnlocked(
+                      ctx,
+                      state: state,
+                      itemKey: 'assets/stickers/divine/01.webp',
+                    );
+                  },
+                  child: const Text('Unlock Free'),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    await state.setPro(true);
+                    if (!ctx.mounted) return;
+                    proResult = await RewardGate.ensureUnlocked(
+                      ctx,
+                      state: state,
+                      itemKey: 'assets/stickers/divine/02.webp',
+                    );
+                  },
+                  child: const Text('Unlock Pro'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Unlock Free'));
+    await tester.pumpAndSettle();
+    expect(find.text('Internet required'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(freeResult, isFalse);
+
+    await tester.tap(find.text('Unlock Pro'));
+    await tester.pumpAndSettle();
+    expect(proResult, isTrue);
   });
 
   test('Emoji Battery New Styles dark theme builds with high-contrast tokens', () {

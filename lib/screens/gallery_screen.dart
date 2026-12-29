@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import '../core/localization/app_strings.dart';
-import '../core/models/catalog_data.dart';
 import '../core/services/ads_service.dart';
 import '../core/services/app_state.dart';
 import '../core/theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/live_status_bar_preview.dart';
+import '../widgets/reward_gate.dart';
 import 'category_screen.dart';
 import 'paywall_screen.dart';
 
@@ -208,7 +208,7 @@ class StickerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final isLocked = CatalogData.isStickerPro(assetPath) && !state.isItemUnlocked(assetPath);
+    final isLocked = !state.isPro && !state.isItemUnlocked(assetPath);
     final isActive = state.config.stickerAsset == assetPath;
     final isFav = state.favourites.contains(assetPath);
 
@@ -242,7 +242,7 @@ class StickerTile extends StatelessWidget {
                       color: AppTokens.lightAmberContainer,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.lock_rounded, size: 12, color: AppTokens.lightAmberText),
+                    child: const Icon(Icons.play_arrow_rounded, size: 12, color: AppTokens.lightAmberText),
                   ),
                 ),
               if (isFav)
@@ -277,121 +277,132 @@ class StickerPreviewSheet extends StatelessWidget {
       animation: state,
       builder: (context, _) {
         final s = AppStrings.of(context, state.languageCode);
-        final isLocked = CatalogData.isStickerPro(assetPath) && !state.isItemUnlocked(assetPath);
+        final unlocked = state.isPro || state.isItemUnlocked(assetPath);
         final isFav = state.favourites.contains(assetPath);
         final previewCfg = state.config.copyWith(stickerAsset: assetPath);
 
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(AppTokens.s20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.outline,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                LiveStatusBarPreview(
-                  config: previewCfg,
-                  snapshot: state.overlayStatus.snapshot,
-                ),
-                const SizedBox(height: AppTokens.s20),
-                Row(
+          child: Center(
+            heightFactor: 1.0,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.s20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(assetPath, width: 72, height: 72, fit: BoxFit.contain),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (isLocked) const ProBadge(),
-                          const SizedBox(height: 4),
-                          Text(
-                            isLocked ? s.tr('unlock_pro') : s.tr('try_look'),
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ],
+                    Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 16),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.outline,
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                    IconButton.filledTonal(
-                      onPressed: () => state.toggleFavourite(assetPath),
-                      icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded),
-                      color: isFav ? AppTokens.lightPrimaryBright : null,
-                      tooltip: s.tr('favourites'),
+                    LiveStatusBarPreview(
+                      config: previewCfg,
+                      snapshot: state.overlayStatus.snapshot,
                     ),
+                    const SizedBox(height: AppTokens.s20),
+                    Row(
+                      children: [
+                        Image.asset(assetPath, width: 72, height: 72, fit: BoxFit.contain),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (!unlocked) const ProBadge(label: 'AD / PRO'),
+                              const SizedBox(height: 4),
+                              Text(
+                                unlocked ? s.tr('try_look') : s.tr('watch_ad_unlock'),
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              if (!unlocked)
+                                Text(
+                                  'Internet required for free unlock',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                            ],
+                          ),
+                        ),
+                        IconButton.filledTonal(
+                          onPressed: () => state.toggleFavourite(assetPath),
+                          icon: Icon(isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded),
+                          color: isFav ? AppTokens.lightPrimaryBright : null,
+                          tooltip: s.tr('favourites'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppTokens.s20),
+                    if (!unlocked) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () async {
+                            final ok = await RewardGate.ensureUnlocked(
+                              context,
+                              state: state,
+                              itemKey: assetPath,
+                            );
+                            if (ok) {
+                              await state.updateConfig(previewCfg);
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
+                              }
+                            }
+                          },
+                          icon: const Icon(Icons.play_circle_outline_rounded),
+                          label: Text(s.tr('watch_ad_unlock')),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => PaywallScreen(state: state)),
+                            );
+                          },
+                          icon: const Icon(Icons.workspace_premium_rounded),
+                          label: Text(s.tr('unlock_pro')),
+                        ),
+                      ),
+                    ] else ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: () async {
+                            await state.updateConfig(previewCfg);
+                            await AdsService.instance.maybeShowInterstitial(isPro: state.isPro);
+                            if (context.mounted) {
+                              Navigator.of(context).pop();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(s.tr('applied_success'))),
+                              );
+                            }
+                          },
+                          child: Text(s.tr('try_look')),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: () async {
+                            await state.updateConfig(previewCfg);
+                            onCustomize();
+                          },
+                          child: Text(s.tr('edit_in_studio')),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: AppTokens.s20),
-                if (isLocked) ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () async {
-                        final ok = await AdsService.instance.showRewardedUnlock();
-                        if (ok) {
-                          await state.grantRewardUnlock(assetPath);
-                          await state.updateConfig(previewCfg);
-                          if (context.mounted) {
-                            Navigator.of(context).pop();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(s.tr('unlocked_24h'))),
-                            );
-                          }
-                        }
-                      },
-                      icon: const Icon(Icons.play_circle_outline_rounded),
-                      label: Text(s.tr('watch_ad_unlock')),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => PaywallScreen(state: state)),
-                        );
-                      },
-                      icon: const Icon(Icons.workspace_premium_rounded),
-                      label: Text(s.tr('unlock_pro')),
-                    ),
-                  ),
-                ] else ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () async {
-                        await state.updateConfig(previewCfg);
-                        await AdsService.instance.maybeShowInterstitial(isPro: state.isPro);
-                        if (context.mounted) {
-                          Navigator.of(context).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(s.tr('applied_success'))),
-                          );
-                        }
-                      },
-                      child: Text(s.tr('try_look')),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () async {
-                        await state.updateConfig(previewCfg);
-                        onCustomize();
-                      },
-                      child: Text(s.tr('edit_in_studio')),
-                    ),
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         );

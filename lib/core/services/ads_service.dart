@@ -1,6 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+enum RewardResult {
+  earned,
+  noInternet,
+  adUnavailable,
+  dismissed,
+}
 
 /// Centralized AdMob configuration using OFFICIAL Google TEST Ad Unit IDs.
 /// Before publishing to Play Store, replace these IDs with your live AdMob IDs
@@ -24,6 +32,24 @@ class AdsService {
   int _actionCounter = 0;
   InterstitialAd? _interstitial;
   RewardedAd? _rewarded;
+  bool _loadingInterstitial = false;
+  bool _loadingRewarded = false;
+
+  /// Optional test hook so widget tests can control connectivity/reward outcomes.
+  @visibleForTesting
+  Future<bool> Function()? internetCheckerOverride;
+
+  Future<bool> hasInternetConnection() async {
+    if (internetCheckerOverride != null) return internetCheckerOverride!();
+    if (kIsWeb) return true;
+    try {
+      final result = await InternetAddress.lookup('clients3.google.com')
+          .timeout(const Duration(seconds: 4));
+      return result.isNotEmpty && result.first.rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<void> initialize() async {
     if (_initialized || kIsWeb) return;
@@ -33,30 +59,44 @@ class AdsService {
       preloadInterstitial();
       preloadRewarded();
     } catch (_) {
-      // Gracefully skip on test/non-mobile environments
+      // Gracefully skip on unsupported/test environments.
     }
   }
 
   void preloadInterstitial() {
-    if (!_initialized || _interstitial != null) return;
+    if (!_initialized || _interstitial != null || _loadingInterstitial) return;
+    _loadingInterstitial = true;
     InterstitialAd.load(
       adUnitId: interstitialAdUnitId,
       request: const AdRequest(),
       adLoadCallback: InterstitialAdLoadCallback(
-        onAdLoaded: (ad) => _interstitial = ad,
-        onAdFailedToLoad: (_) => _interstitial = null,
+        onAdLoaded: (ad) {
+          _loadingInterstitial = false;
+          _interstitial = ad;
+        },
+        onAdFailedToLoad: (_) {
+          _loadingInterstitial = false;
+          _interstitial = null;
+        },
       ),
     );
   }
 
   void preloadRewarded() {
-    if (!_initialized || _rewarded != null) return;
+    if (!_initialized || _rewarded != null || _loadingRewarded) return;
+    _loadingRewarded = true;
     RewardedAd.load(
       adUnitId: rewardedAdUnitId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _rewarded = ad,
-        onAdFailedToLoad: (_) => _rewarded = null,
+        onAdLoaded: (ad) {
+          _loadingRewarded = false;
+          _rewarded = ad;
+        },
+        onAdFailedToLoad: (_) {
+          _loadingRewarded = false;
+          _rewarded = null;
+        },
       ),
     );
   }
@@ -90,35 +130,54 @@ class AdsService {
     await ad.show();
   }
 
-  Future<bool> showRewardedUnlock() async {
+  /// Requires internet connection & earned reward ad for free users.
+  /// Never grants a silent offline bypass.
+  Future<RewardResult> showRewardedUnlock() async {
+    final online = await hasInternetConnection();
+    if (!online) return RewardResult.noInternet;
+
     if (!_initialized) {
-      // Smooth UX in offline/test builds
-      return true;
+      await initialize();
+      if (!_initialized) return RewardResult.adUnavailable;
     }
+
+    // Wait briefly if ad is still preloading.
+    if (_rewarded == null) {
+      preloadRewarded();
+      for (var i = 0; i < 16 && _rewarded == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+    }
+
     final ad = _rewarded;
     if (ad == null) {
       preloadRewarded();
-      return false;
+      return RewardResult.adUnavailable;
     }
+
     _rewarded = null;
     var earned = false;
-    final completer = Completer<bool>();
+    final completer = Completer<RewardResult>();
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
         preloadRewarded();
-        if (!completer.isCompleted) completer.complete(earned);
+        if (!completer.isCompleted) {
+          completer.complete(earned ? RewardResult.earned : RewardResult.dismissed);
+        }
       },
       onAdFailedToShowFullScreenContent: (ad, _) {
         ad.dispose();
         preloadRewarded();
-        if (!completer.isCompleted) completer.complete(false);
+        if (!completer.isCompleted) {
+          completer.complete(RewardResult.adUnavailable);
+        }
       },
     );
     await ad.show(onUserEarnedReward: (_, _) => earned = true);
     return completer.future.timeout(
       const Duration(seconds: 60),
-      onTimeout: () => false,
+      onTimeout: () => RewardResult.dismissed,
     );
   }
 }

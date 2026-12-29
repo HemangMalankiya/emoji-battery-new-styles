@@ -120,9 +120,12 @@ class SettingsScreen extends StatelessWidget {
     );
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(AppTokens.s16, AppTokens.s12, AppTokens.s16, AppTokens.s32),
-        children: [
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(AppTokens.s16, AppTokens.s12, AppTokens.s16, AppTokens.s32),
+            children: [
           Text(s.tr('settings_title'), style: theme.textTheme.headlineMedium),
           const SizedBox(height: AppTokens.s16),
 
@@ -273,9 +276,11 @@ class SettingsScreen extends StatelessWidget {
 
           const SizedBox(height: AppTokens.s20),
           Center(
-            child: Text('Emoji Battery New Styles v1.0.0', style: theme.textTheme.bodySmall),
+            child: Text('Emoji Battery New Styles v1.0.1', style: theme.textTheme.bodySmall),
           ),
         ],
+          ),
+        ),
       ),
     );
   }

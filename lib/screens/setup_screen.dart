@@ -72,28 +72,33 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
           return Scaffold(
             appBar: AppBar(title: Text(s.tr('setup_title'))),
             body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTokens.s24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(32),
-                      child: Image.asset('assets/images/success_badge.jpg', width: 220, height: 220, fit: BoxFit.cover),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppTokens.s24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(32),
+                          child: Image.asset('assets/images/success_badge.jpg', width: 200, height: 200, fit: BoxFit.cover),
+                        ),
+                        const SizedBox(height: AppTokens.s24),
+                        Text(s.tr('all_set_title'), style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
+                        const SizedBox(height: AppTokens.s8),
+                        Text(s.tr('all_set_desc'), style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
+                        const SizedBox(height: AppTokens.s24),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: Text(s.tr('back_home')),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: AppTokens.s24),
-                    Text(s.tr('all_set_title'), style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
-                    const SizedBox(height: AppTokens.s8),
-                    Text(s.tr('all_set_desc'), style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
-                    const SizedBox(height: AppTokens.s32),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: Text(s.tr('back_home')),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -101,77 +106,122 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
         }
 
         return Scaffold(
-          appBar: AppBar(title: Text(s.tr('setup_title'))),
+          appBar: AppBar(
+            title: Text(s.tr('setup_title')),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Skip'),
+              ),
+            ],
+          ),
           body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(AppTokens.s16),
-              children: [
-                _PermissionCard(
-                  icon: Icons.accessibility_new_rounded,
-                  title: s.tr('a11y_title'),
-                  description: s.tr('a11y_disclosure'),
-                  granted: status.accessibilityEnabled,
-                  grantedLabel: s.tr('allowed'),
-                  actionLabel: s.tr('allow'),
-                  requiredTag: true,
-                  onPressed: _promptAccessibilityDisclosure,
-                ),
-                const SizedBox(height: 12),
-                _PermissionCard(
-                  icon: Icons.notifications_outlined,
-                  title: s.tr('notif_title'),
-                  description: s.tr('notif_desc'),
-                  granted: status.notificationEnabled,
-                  grantedLabel: s.tr('allowed'),
-                  actionLabel: s.tr('allow'),
-                  onPressed: OverlayBridge.openNotificationSettings,
-                ),
-                const SizedBox(height: 12),
-                _PermissionCard(
-                  icon: Icons.signal_cellular_alt_rounded,
-                  title: s.tr('phone_title'),
-                  description: s.tr('phone_desc'),
-                  granted: status.phoneStateGranted,
-                  grantedLabel: s.tr('allowed'),
-                  actionLabel: s.tr('allow'),
-                  onPressed: () async {
-                    await OverlayBridge.requestPhoneState();
-                    await widget.state.refreshOverlayStatus();
-                  },
-                ),
-                const SizedBox(height: 12),
-                _PermissionCard(
-                  icon: Icons.battery_saver_rounded,
-                  title: s.tr('battery_opt_title'),
-                  description: s.tr('battery_opt_desc'),
-                  granted: status.ignoringBatteryOptimizations,
-                  grantedLabel: s.tr('allowed'),
-                  actionLabel: s.tr('allow'),
-                  onPressed: OverlayBridge.openBatteryOptimizationSettings,
-                ),
-                const SizedBox(height: AppTokens.s20),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppTokens.rCard),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(s.tr('oem_guide_title'), style: theme.textTheme.titleSmall),
-                      const SizedBox(height: 8),
-                      Text(s.tr('oem_guide_body'), style: theme.textTheme.bodyMedium),
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        onPressed: OverlayBridge.openAppInfo,
-                        icon: const Icon(Icons.open_in_new_rounded, size: 16),
-                        label: const Text('Open App info'),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: ListView(
+                  padding: const EdgeInsets.all(AppTokens.s16),
+                  children: [
+                    // Friendly testing note for sideloaded APKs on Android 13–16
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: scheme.secondaryContainer.withValues(alpha: 0.65),
+                        borderRadius: BorderRadius.circular(AppTokens.rCard),
                       ),
-                    ],
-                  ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(Icons.info_outline_rounded, color: scheme.secondary),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Testing a sideloaded APK? You can skip permissions and still preview & customize everything inside the app. To enable the live bar on Android 13+, tap App info → ⋮ → Allow restricted settings first.',
+                              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSecondaryContainer),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _PermissionCard(
+                      icon: Icons.accessibility_new_rounded,
+                      title: s.tr('a11y_title'),
+                      description: s.tr('a11y_disclosure'),
+                      granted: status.accessibilityEnabled,
+                      grantedLabel: s.tr('allowed'),
+                      actionLabel: s.tr('allow'),
+                      requiredTag: true,
+                      onPressed: _promptAccessibilityDisclosure,
+                    ),
+                    const SizedBox(height: 12),
+                    _PermissionCard(
+                      icon: Icons.notifications_outlined,
+                      title: s.tr('notif_title'),
+                      description: s.tr('notif_desc'),
+                      granted: status.notificationEnabled,
+                      grantedLabel: s.tr('allowed'),
+                      actionLabel: s.tr('allow'),
+                      onPressed: OverlayBridge.openNotificationSettings,
+                    ),
+                    const SizedBox(height: 12),
+                    _PermissionCard(
+                      icon: Icons.signal_cellular_alt_rounded,
+                      title: s.tr('phone_title'),
+                      description: s.tr('phone_desc'),
+                      granted: status.phoneStateGranted,
+                      grantedLabel: s.tr('allowed'),
+                      actionLabel: s.tr('allow'),
+                      onPressed: () async {
+                        await OverlayBridge.requestPhoneState();
+                        await widget.state.refreshOverlayStatus();
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    _PermissionCard(
+                      icon: Icons.battery_saver_rounded,
+                      title: s.tr('battery_opt_title'),
+                      description: s.tr('battery_opt_desc'),
+                      granted: status.ignoringBatteryOptimizations,
+                      grantedLabel: s.tr('allowed'),
+                      actionLabel: s.tr('allow'),
+                      onPressed: OverlayBridge.openBatteryOptimizationSettings,
+                    ),
+                    const SizedBox(height: AppTokens.s16),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(AppTokens.rCard),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s.tr('oem_guide_title'), style: theme.textTheme.titleSmall),
+                          const SizedBox(height: 8),
+                          Text(s.tr('oem_guide_body'), style: theme.textTheme.bodyMedium),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: OverlayBridge.openAppInfo,
+                                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                                label: const Text('Open App info'),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                child: const Text('Continue in preview mode'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );
