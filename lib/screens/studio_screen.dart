@@ -5,6 +5,7 @@ import '../core/models/catalog_data.dart';
 import '../core/models/status_bar_config.dart';
 import '../core/services/ads_service.dart';
 import '../core/services/app_state.dart';
+import '../core/services/overlay_bridge.dart';
 import '../core/theme/app_theme.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/live_status_bar_preview.dart';
@@ -104,8 +105,10 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
       final picker = ImagePicker();
       final img = await picker.pickImage(source: ImageSource.gallery, maxWidth: 1080);
       if (img != null) {
+        final persisted = await OverlayBridge.persistBgImage(img.path);
+        final stablePath = persisted ?? img.path;
         await widget.state.updateConfig(
-          widget.state.config.copyWith(bgImagePath: img.path, bgUseTheme: false),
+          widget.state.config.copyWith(bgImagePath: stablePath, bgUseTheme: false),
         );
       }
     } catch (_) {}
@@ -219,7 +222,13 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
   }
 
   Widget _buildBatteryTab(AppStrings s, StatusBarConfig cfg) {
-    final stickers = widget.state.allStickers.take(24).toList();
+    final stickers = [
+      for (final c in widget.state.stickerCategories)
+        if (c.id == 'divine') ...c.items,
+      for (final c in widget.state.stickerCategories)
+        if (c.id == 'superheroes') ...c.items,
+      ...widget.state.allStickers.where((p) => !p.contains('/divine/') && !p.contains('/superheroes/')).take(16),
+    ];
     return ListView(
       padding: const EdgeInsets.all(AppTokens.s16),
       children: [
@@ -578,7 +587,10 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
             if (cfg.bgImagePath != null) ...[
               const SizedBox(width: 8),
               IconButton.filledTonal(
-                onPressed: () => widget.state.updateConfig(cfg.copyWith(clearBgImage: true, bgUseTheme: true)),
+                onPressed: () async {
+                  await OverlayBridge.clearBgImage();
+                  await widget.state.updateConfig(cfg.copyWith(clearBgImage: true, bgUseTheme: true));
+                },
                 icon: const Icon(Icons.close_rounded),
                 tooltip: s.tr('clear_photo'),
               ),
@@ -670,25 +682,25 @@ class _StudioScreenState extends State<StudioScreen> with SingleTickerProviderSt
       children: [
         SliderRow(
           label: s.tr('bar_height'),
-          value: cfg.barHeightDp.toDouble(),
-          min: 26,
-          max: 48,
+          value: cfg.barHeightDp.toDouble().clamp(22, 64),
+          min: 22,
+          max: 64,
           valueText: '${cfg.barHeightDp} dp',
           onChanged: (v) => widget.state.updateConfig(cfg.copyWith(barHeightDp: v.round())),
         ),
         SliderRow(
           label: s.tr('left_margin'),
-          value: cfg.leftMarginDp.toDouble(),
-          min: 6,
-          max: 36,
+          value: cfg.leftMarginDp.toDouble().clamp(0, 100),
+          min: 0,
+          max: 100,
           valueText: '${cfg.leftMarginDp} dp',
           onChanged: (v) => widget.state.updateConfig(cfg.copyWith(leftMarginDp: v.round())),
         ),
         SliderRow(
           label: s.tr('right_margin'),
-          value: cfg.rightMarginDp.toDouble(),
-          min: 6,
-          max: 36,
+          value: cfg.rightMarginDp.toDouble().clamp(0, 100),
+          min: 0,
+          max: 100,
           valueText: '${cfg.rightMarginDp} dp',
           onChanged: (v) => widget.state.updateConfig(cfg.copyWith(rightMarginDp: v.round())),
         ),

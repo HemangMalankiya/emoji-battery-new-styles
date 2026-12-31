@@ -43,6 +43,8 @@ class HomeScreen extends StatelessWidget {
     final featured = [
       for (final cat in state.stickerCategories)
         if (cat.id == 'divine') ...cat.items,
+      for (final cat in state.stickerCategories)
+        if (cat.id == 'superheroes') ...cat.items,
       if (state.stickerCategories.isNotEmpty)
         ...state.stickerCategories.first.items.take(6),
     ];
@@ -342,75 +344,123 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
 
-                // Compact Pro Upgrade Card (hidden for Pro users)
+                // Responsive Pro Upgrade Card (hidden for Pro users)
                 if (!state.isPro) ...[
                   const SizedBox(height: AppTokens.s24),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: InkWell(
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => PaywallScreen(state: state)),
-                      ),
-                      child: Stack(
-                        children: [
-                          SizedBox(
-                            height: 120,
-                            width: double.infinity,
-                            child: Image.asset('assets/images/pro_banner.jpg', fit: BoxFit.cover),
-                          ),
-                          Positioned.fill(
-                            child: Container(
-                              padding: const EdgeInsets.all(18),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.black.withValues(alpha: 0.50),
-                                    Colors.transparent,
-                                  ],
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isCompact = constraints.maxWidth < 340;
+                      final padH = isCompact ? 14.0 : 20.0;
+                      final padV = isCompact ? 16.0 : 20.0;
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(builder: (_) => PaywallScreen(state: state)),
+                            ),
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: Image.asset(
+                                    'assets/images/pro_banner.jpg',
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    s.tr('pro_title'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: isCompact ? 128 : 140,
+                                    minWidth: double.infinity,
                                   ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    s.tr('upgrade_sub'),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.92)),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFF5B041),
-                                      borderRadius: BorderRadius.circular(AppTokens.rPill),
-                                    ),
-                                    child: Text(
-                                      s.tr('upgrade_pro'),
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        color: Color(0xFF2B1B00),
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          Colors.black.withValues(alpha: 0.62),
+                                          Colors.black.withValues(alpha: 0.25),
+                                          Colors.transparent,
+                                        ],
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
                                       ),
                                     ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        FractionallySizedBox(
+                                          widthFactor: isCompact ? 0.85 : 0.72,
+                                          child: Text(
+                                            s.tr('pro_title'),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: theme.textTheme.titleLarge?.copyWith(
+                                              color: Colors.white,
+                                              fontSize: isCompact ? 18 : 20,
+                                              height: 1.2,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        FractionallySizedBox(
+                                          widthFactor: isCompact ? 0.88 : 0.76,
+                                          child: Text(
+                                            s.tr('upgrade_sub'),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: theme.textTheme.bodyMedium?.copyWith(
+                                              color: Colors.white.withValues(alpha: 0.92),
+                                              fontSize: isCompact ? 12.5 : 13.5,
+                                              height: 1.3,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Container(
+                                          constraints: const BoxConstraints(minHeight: 38),
+                                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFF5B041),
+                                            borderRadius: BorderRadius.circular(AppTokens.rPill),
+                                          ),
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Icon(
+                                                  Icons.workspace_premium_rounded,
+                                                  size: 16,
+                                                  color: Color(0xFF2B1B00),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  s.tr('upgrade_pro'),
+                                                  maxLines: 1,
+                                                  style: const TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: Color(0xFF2B1B00),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                 ],
                 const SizedBox(height: AppTokens.s16),

@@ -258,6 +258,8 @@ class CatalogData {
     switch (id) {
       case 'divine':
         return 'Divine';
+      case 'superheroes':
+        return 'Superheroes';
       case 'doggo':
       case 'kitty':
       case 'teddy':

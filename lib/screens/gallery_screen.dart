@@ -27,7 +27,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   String _filter = 'All';
   String _query = '';
 
-  static const _filters = ['All', 'Divine', 'Favourites', 'Popular', 'Animals', 'Fantasy', 'Festive', 'Nature'];
+  static const _filters = ['All', 'Divine', 'Superheroes', 'Favourites', 'Popular', 'Animals', 'Fantasy', 'Festive', 'Nature'];
 
   String _filterLabel(AppStrings s, String f) => switch (f) {
         'All' => s.tr('filter_all'),

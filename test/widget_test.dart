@@ -220,4 +220,110 @@ void main() {
     expect(theme.scaffoldBackgroundColor, AppTokens.darkBg);
     expect(theme.useMaterial3, isTrue);
   });
+
+  test('Catalog loads expanded Divine (8) and new Superheroes (6) packs', () async {
+    final cats = await CatalogData.loadStickers();
+    final divine = cats.firstWhere((c) => c.id == 'divine');
+    final heroes = cats.firstWhere((c) => c.id == 'superheroes');
+    expect(divine.items.length, 8);
+    expect(heroes.items.length, 6);
+    expect(heroes.group, 'Superheroes');
+    expect(CatalogData.isStickerPro('assets/stickers/divine/08.webp'), isFalse);
+    expect(CatalogData.isStickerPro('assets/stickers/superheroes/01.webp'), isFalse);
+    expect(CatalogData.isStickerPro('assets/stickers/superheroes/06.webp'), isTrue);
+  });
+
+  test('StatusBarConfig preserves expanded margins and height', () {
+    const cfg = StatusBarConfig(
+      barHeightDp: 60,
+      leftMarginDp: 95,
+      rightMarginDp: 90,
+      bgImagePath: '/data/user/0/com.voltmood.emojibattery/files/status_bar_bg_123.jpg',
+    );
+    final decoded = StatusBarConfig.fromJson(jsonDecode(cfg.encode()) as Map<String, dynamic>);
+    expect(decoded.barHeightDp, 60);
+    expect(decoded.leftMarginDp, 95);
+    expect(decoded.rightMarginDp, 90);
+    expect(decoded.bgImagePath, cfg.bgImagePath);
+  });
+
+  testWidgets('MainShell PopScope switches non-Home tab back to Home and warns before exit', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'vm_intro_seen': true,
+      'vm_lang_selected': true,
+      'vm_lang_code': 'en',
+    });
+    final state = AppState();
+    addTearDown(state.dispose);
+    await tester.runAsync(() => state.init(initServices: false));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildVoltMoodTheme(Brightness.light),
+        home: MainShell(state: state),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Switch to Settings tab.
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Keep running smoothly'), findsOneWidget);
+
+    // First system back returns to Home tab instead of closing app.
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Quick customize'), findsOneWidget);
+
+    // Back on Home shows double-back exit snackbar.
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text('Press back again to exit'), findsOneWidget);
+  });
+
+  testWidgets('Home Pro card renders cleanly without overflow on narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    SharedPreferences.setMockInitialValues({
+      'vm_intro_seen': true,
+      'vm_lang_selected': true,
+      'vm_lang_code': 'en',
+    });
+    final state = AppState();
+    addTearDown(state.dispose);
+    await tester.runAsync(() => state.init(initServices: false));
+    await state.updateConfig(
+      state.config.copyWith(leftMarginDp: 100, rightMarginDp: 100, barHeightDp: 60),
+      syncNative: false,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildVoltMoodTheme(Brightness.light),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.25)),
+          child: child!,
+        ),
+        home: MainShell(state: state),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Scroll to bottom to verify Pro upgrade card renders without overflow.
+    await tester.scrollUntilVisible(
+      find.text('Upgrade to Pro'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pump();
+    expect(find.text('Upgrade to Pro'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

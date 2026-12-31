@@ -47,7 +47,8 @@ class BatteryOverlayService : AccessibilityService() {
             private set
 
         fun refreshFromFlutter(context: Context) {
-            instance?.applyConfigAndRender()
+            val svc = instance ?: return
+            svc.mainHandler.post { svc.applyConfigAndRender() }
         }
     }
 
@@ -56,6 +57,9 @@ class BatteryOverlayService : AccessibilityService() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var cachedStickerKey: String? = null
     private var cachedStickerBitmap: Bitmap? = null
+    private var cachedBgKey: String? = null
+    private var cachedBgStamp: Long = -1L
+    private var cachedBgBitmap: Bitmap? = null
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -116,6 +120,10 @@ class BatteryOverlayService : AccessibilityService() {
         } catch (_: Throwable) {
         }
         removeOverlay()
+        cachedStickerBitmap?.recycle()
+        cachedStickerBitmap = null
+        cachedBgBitmap?.recycle()
+        cachedBgBitmap = null
         instance = null
         isRunning = false
         super.onDestroy()
@@ -158,7 +166,7 @@ class BatteryOverlayService : AccessibilityService() {
             return
         }
 
-        val heightDp = cfg.optInt("barHeightDp", 30).coerceIn(24, 52)
+        val heightDp = cfg.optInt("barHeightDp", 32).coerceIn(22, 64)
         val barHeight = maxOf(statusBarHeightPx(), dp(heightDp))
         val container = rootView ?: FrameLayout(this).also {
             val lp = WindowManager.LayoutParams(
@@ -196,25 +204,43 @@ class BatteryOverlayService : AccessibilityService() {
 
         container.removeAllViews()
 
-        // Background
+        // Background (custom photo if present and readable, otherwise gradient/solid color)
         val alpha = cfg.optDouble("bgAlpha", 0.92).toFloat().coerceIn(0f, 1f)
-        val bgStart = cfg.optLong("bgColor", 0xFF0E7C7BL).toInt()
-        val bgEnd = cfg.optLong("bgEndColor", bgStart.toLong()).toInt()
-        val useGrad = cfg.optBoolean("bgUseGradient", false)
-        container.background = if (useGrad) {
-            GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(bgStart, bgEnd)).apply {
-                this.alpha = (alpha * 255).toInt()
+        val bgImagePath = if (cfg.isNull("bgImagePath")) "" else cfg.optString("bgImagePath", "")
+        val bgBmp = if (bgImagePath.isNotEmpty()) loadBackgroundBitmap(bgImagePath, barHeight) else null
+        if (bgBmp != null) {
+            container.background = null
+            val bgView = ImageView(this).apply {
+                setImageBitmap(bgBmp)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                imageAlpha = (alpha * 255).toInt().coerceIn(0, 255)
             }
+            container.addView(
+                bgView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                ),
+            )
         } else {
-            GradientDrawable().apply {
-                setColor(bgStart)
-                this.alpha = (alpha * 255).toInt()
+            val bgStart = cfg.optLong("bgColor", 0xFF0E7C7BL).toInt()
+            val bgEnd = cfg.optLong("bgEndColor", bgStart.toLong()).toInt()
+            val useGrad = cfg.optBoolean("bgUseGradient", false)
+            container.background = if (useGrad) {
+                GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(bgStart, bgEnd)).apply {
+                    this.alpha = (alpha * 255).toInt()
+                }
+            } else {
+                GradientDrawable().apply {
+                    setColor(bgStart)
+                    this.alpha = (alpha * 255).toInt()
+                }
             }
         }
 
         val snap = SysProbe.read(this)
-        val padStart = dp(cfg.optInt("leftMarginDp", 14).coerceIn(4, 48))
-        val padEnd = dp(cfg.optInt("rightMarginDp", 14).coerceIn(4, 48))
+        val padStart = dp(cfg.optInt("leftMarginDp", 14).coerceIn(0, 100))
+        val padEnd = dp(cfg.optInt("rightMarginDp", 14).coerceIn(0, 100))
 
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -354,14 +380,54 @@ class BatteryOverlayService : AccessibilityService() {
         }
     }
 
+    private fun loadBackgroundBitmap(path: String, targetHeightPx: Int): Bitmap? {
+        val file = File(path)
+        if (!file.exists() || !file.canRead()) return null
+        val stamp = file.lastModified()
+        if (cachedBgKey == path && cachedBgStamp == stamp && cachedBgBitmap?.isRecycled == false) {
+            return cachedBgBitmap
+        }
+        return try {
+            val targetWidth = maxOf(resources.displayMetrics.widthPixels, 480)
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.absolutePath, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+            var sampleSize = 1
+            while (bounds.outWidth / (sampleSize * 2) >= targetWidth &&
+                bounds.outHeight / (sampleSize * 2) >= maxOf(targetHeightPx, 64)
+            ) {
+                sampleSize *= 2
+            }
+
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+            val decoded = BitmapFactory.decodeFile(file.absolutePath, opts) ?: return null
+            if (cachedBgBitmap != null && cachedBgBitmap != decoded && cachedBgBitmap?.isRecycled == false) {
+                cachedBgBitmap?.recycle()
+            }
+            cachedBgKey = path
+            cachedBgStamp = stamp
+            cachedBgBitmap = decoded
+            decoded
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     private fun loadFlutterAssetBitmap(assetPath: String): Bitmap? {
-        if (cachedStickerKey == assetPath && cachedStickerBitmap != null) {
+        if (cachedStickerKey == assetPath && cachedStickerBitmap?.isRecycled == false) {
             return cachedStickerBitmap
         }
         return try {
             val key = FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(assetPath)
             assets.open(key).use { stream ->
                 BitmapFactory.decodeStream(stream)?.also {
+                    if (cachedStickerBitmap != null && cachedStickerBitmap != it && cachedStickerBitmap?.isRecycled == false) {
+                        cachedStickerBitmap?.recycle()
+                    }
                     cachedStickerKey = assetPath
                     cachedStickerBitmap = it
                 }

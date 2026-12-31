@@ -103,6 +103,22 @@ class OverlayBridge {
     }
   }
 
+  /// Copies a picked image into persistent app storage (so temporary gallery URIs never expire)
+  /// and returns its stable local file path, or null on failure/unsupported platform.
+  static Future<String?> persistBgImage(String sourcePath) async {
+    try {
+      return await _method.invokeMethod<String>('persistBgImage', {'sourcePath': sourcePath});
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> clearBgImage() async {
+    try {
+      await _method.invokeMethod('clearBgImage');
+    } catch (_) {}
+  }
+
   static Future<void> openAccessibilitySettings() async {
     try {
       await _method.invokeMethod('openAccessibilitySettings');
@@ -123,10 +139,12 @@ class OverlayBridge {
     }
   }
 
-  static Future<void> openBatteryOptimizationSettings() async {
+  static Future<bool> openBatteryOptimizationSettings() async {
     try {
-      await _method.invokeMethod('openBatteryOptimizationSettings');
-    } catch (_) {}
+      return await _method.invokeMethod<bool>('openBatteryOptimizationSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   static Future<void> openAppInfo() async {

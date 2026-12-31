@@ -26,7 +26,23 @@
         "divine/01.webp",
         "divine/02.webp",
         "divine/03.webp",
-        "divine/04.webp"
+        "divine/04.webp",
+        "divine/05.webp",
+        "divine/06.webp",
+        "divine/07.webp",
+        "divine/08.webp"
+      ]
+    },
+    {
+      "id": "superheroes",
+      "title": "Superheroes",
+      "items": [
+        "superheroes/01.webp",
+        "superheroes/02.webp",
+        "superheroes/03.webp",
+        "superheroes/04.webp",
+        "superheroes/05.webp",
+        "superheroes/06.webp"
       ]
     },
     {

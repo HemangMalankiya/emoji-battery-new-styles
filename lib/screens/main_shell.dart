@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/localization/app_strings.dart';
 import '../core/services/app_state.dart';
 import '../widgets/ad_banner_slot.dart';
@@ -18,6 +19,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
   int _studioTab = 0;
+  DateTime? _lastBackPress;
 
   void _openTab(int index, {int? studioTab}) {
     setState(() {
@@ -25,7 +27,36 @@ class _MainShellState extends State<MainShell> {
       if (studioTab != null) {
         _studioTab = studioTab;
       }
+      if (index != 0) {
+        _lastBackPress = null;
+      }
     });
+  }
+
+  void _handleBackPressed(BuildContext context) {
+    // On any non-Home tab, step back to Home instead of exiting the app.
+    if (_index != 0) {
+      _openTab(0);
+      return;
+    }
+
+    // On Home tab, require a second back press within 2 seconds to exit.
+    final now = DateTime.now();
+    if (_lastBackPress != null && now.difference(_lastBackPress!) <= const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+
+    _lastBackPress = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Press back again to exit'),
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   @override
@@ -78,64 +109,71 @@ class _MainShellState extends State<MainShell> {
 
         final body = IndexedStack(index: _index, children: pages);
 
-        if (isTablet) {
-          return Scaffold(
-            body: Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: _index,
-                  onDestinationSelected: (i) => setState(() => _index = i),
-                  labelType: NavigationRailLabelType.all,
-                  destinations: [
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.home_outlined),
-                      selectedIcon: const Icon(Icons.home_rounded),
-                      label: Text(s.tr('nav_home')),
+        final scaffold = isTablet
+            ? Scaffold(
+                body: Row(
+                  children: [
+                    NavigationRail(
+                      selectedIndex: _index,
+                      onDestinationSelected: _openTab,
+                      labelType: NavigationRailLabelType.all,
+                      destinations: [
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.home_outlined),
+                          selectedIcon: const Icon(Icons.home_rounded),
+                          label: Text(s.tr('nav_home')),
+                        ),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.grid_view_outlined),
+                          selectedIcon: const Icon(Icons.grid_view_rounded),
+                          label: Text(s.tr('nav_gallery')),
+                        ),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.tune_outlined),
+                          selectedIcon: const Icon(Icons.tune_rounded),
+                          label: Text(s.tr('nav_studio')),
+                        ),
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.settings_outlined),
+                          selectedIcon: const Icon(Icons.settings_rounded),
+                          label: Text(s.tr('nav_settings')),
+                        ),
+                      ],
                     ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.grid_view_outlined),
-                      selectedIcon: const Icon(Icons.grid_view_rounded),
-                      label: Text(s.tr('nav_gallery')),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.tune_outlined),
-                      selectedIcon: const Icon(Icons.tune_rounded),
-                      label: Text(s.tr('nav_studio')),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.settings_outlined),
-                      selectedIcon: const Icon(Icons.settings_rounded),
-                      label: Text(s.tr('nav_settings')),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Expanded(child: body),
+                          SafeArea(top: false, child: AdBannerSlot(isPro: widget.state.isPro)),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const VerticalDivider(width: 1),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Expanded(child: body),
-                      SafeArea(top: false, child: AdBannerSlot(isPro: widget.state.isPro)),
-                    ],
-                  ),
+              )
+            : Scaffold(
+                body: body,
+                bottomNavigationBar: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AdBannerSlot(isPro: widget.state.isPro),
+                    NavigationBar(
+                      selectedIndex: _index,
+                      onDestinationSelected: _openTab,
+                      destinations: destinations,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        }
+              );
 
-        return Scaffold(
-          body: body,
-          bottomNavigationBar: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AdBannerSlot(isPro: widget.state.isPro),
-              NavigationBar(
-                selectedIndex: _index,
-                onDestinationSelected: (i) => setState(() => _index = i),
-                destinations: destinations,
-              ),
-            ],
-          ),
+        return PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (didPop) return;
+            _handleBackPressed(context);
+          },
+          child: scaffold,
         );
       },
     );

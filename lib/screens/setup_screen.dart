@@ -185,7 +185,14 @@ class _SetupScreenState extends State<SetupScreen> with WidgetsBindingObserver {
                       granted: status.ignoringBatteryOptimizations,
                       grantedLabel: s.tr('allowed'),
                       actionLabel: s.tr('allow'),
-                      onPressed: OverlayBridge.openBatteryOptimizationSettings,
+                      onPressed: () async {
+                        final opened = await OverlayBridge.openBatteryOptimizationSettings();
+                        if (!opened) {
+                          await OverlayBridge.openAppInfo();
+                        }
+                        await Future<void>.delayed(const Duration(milliseconds: 400));
+                        await widget.state.refreshOverlayStatus();
+                      },
                     ),
                     const SizedBox(height: AppTokens.s16),
                     Container(

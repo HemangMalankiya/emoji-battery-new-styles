@@ -107,7 +107,7 @@ class _LiveStatusBarPreviewState extends State<LiveStatusBarPreview>
 
     final startColor = cfg.bgUseTheme ? scenic.start : cfg.bgColorObj;
     final endColor = cfg.bgUseTheme ? scenic.end : (cfg.bgUseGradient ? cfg.bgEndColorObj : cfg.bgColorObj);
-    final barHeight = cfg.barHeightDp.toDouble().clamp(28.0, 52.0) + 8.0;
+    final barHeight = cfg.barHeightDp.toDouble().clamp(22.0, 64.0) + 8.0;
 
     Widget barContent = LayoutBuilder(
       builder: (context, constraints) {
@@ -120,7 +120,12 @@ class _LiveStatusBarPreviewState extends State<LiveStatusBarPreview>
               child: Opacity(
                 opacity: cfg.bgAlpha.clamp(0.15, 1.0),
                 child: cfg.bgImagePath != null && File(cfg.bgImagePath!).existsSync()
-                    ? Image.file(File(cfg.bgImagePath!), fit: BoxFit.cover)
+                    ? Image.file(
+                        File(cfg.bgImagePath!),
+                        key: ValueKey(cfg.bgImagePath),
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                      )
                     : Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -149,139 +154,168 @@ class _LiveStatusBarPreviewState extends State<LiveStatusBarPreview>
               ),
             ),
 
-            // Foreground status bar items
+            // Foreground status bar items (safely scales down on extreme margins so zero overflow can occur)
             Padding(
               padding: EdgeInsets.only(
-                left: cfg.leftMarginDp.toDouble().clamp(8, 36),
-                right: cfg.rightMarginDp.toDouble().clamp(8, 36),
+                left: cfg.leftMarginDp.toDouble().clamp(0, 100),
+                right: cfg.rightMarginDp.toDouble().clamp(0, 100),
               ),
-              child: Row(
-                children: [
-                  if (cfg.clockOn)
-                    Text(
-                      _formatClock(cfg),
-                      style: TextStyle(
-                        color: cfg.clockColorObj,
-                        fontSize: cfg.clockSizeSp.clamp(10, 17),
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.center,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: math.max(
+                      0.0,
+                      barWidth -
+                          cfg.leftMarginDp.toDouble().clamp(0, 100) -
+                          cfg.rightMarginDp.toDouble().clamp(0, 100),
                     ),
-                  if (cfg.showNotifIcons && snap.notifCount > 0) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                      decoration: BoxDecoration(
-                        color: cfg.colorForIcon('notif').withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Left group: clock + notification badge
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (cfg.clockOn)
+                            Text(
+                              _formatClock(cfg),
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: cfg.clockColorObj,
+                                fontSize: cfg.clockSizeSp.clamp(10, 17),
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          if (cfg.showNotifIcons && snap.notifCount > 0) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                              decoration: BoxDecoration(
+                                color: cfg.colorForIcon('notif').withValues(alpha: 0.22),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                '${snap.notifCount}',
+                                style: TextStyle(
+                                  color: cfg.colorForIcon('notif'),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                      child: Text(
-                        '${snap.notifCount}',
-                        style: TextStyle(
-                          color: cfg.colorForIcon('notif'),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      const SizedBox(width: 12),
+                      // Right group: live buddy, mood emoji, system icons, battery sticker & %
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (cfg.liveOn)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 4),
+                              child: Text(
+                                livePack.frames[_liveFrame % livePack.frames.length],
+                                style: TextStyle(fontSize: cfg.liveSizeSp.clamp(12, 22)),
+                              ),
+                            ),
+                          if (cfg.emojiOn)
+                            AnimatedBuilder(
+                              animation: _animController,
+                              builder: (context, child) {
+                                final dy = (!disableMotion && cfg.gentleBounce)
+                                    ? math.sin(_animController.value * math.pi) * -2.2
+                                    : 0.0;
+                                return Transform.translate(offset: Offset(0, dy), child: child);
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 3),
+                                child: Text(
+                                  _moodEmoji(snap, cfg),
+                                  style: TextStyle(fontSize: cfg.emojiSizeSp.clamp(11, 20)),
+                                ),
+                              ),
+                            ),
+                          if (snap.airplane)
+                            Icon(Icons.airplanemode_active_rounded,
+                                size: cfg.sysIconSizeSp + 2, color: cfg.colorForIcon('signal'))
+                          else ...[
+                            if (cfg.showSignal) ...[
+                              Icon(Icons.signal_cellular_alt_rounded,
+                                  size: cfg.sysIconSizeSp + 2, color: cfg.colorForIcon('signal')),
+                              const SizedBox(width: 2),
+                              if (snap.netType.isNotEmpty)
+                                Text(
+                                  snap.netType,
+                                  style: TextStyle(
+                                    color: cfg.colorForIcon('signal'),
+                                    fontSize: (cfg.sysIconSizeSp - 2).clamp(8, 12),
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              const SizedBox(width: 4),
+                            ],
+                            if (cfg.showWifi && snap.wifiOn) ...[
+                              Icon(Icons.wifi_rounded,
+                                  size: cfg.sysIconSizeSp + 2, color: cfg.colorForIcon('wifi')),
+                              const SizedBox(width: 4),
+                            ],
+                          ],
+                          if (cfg.showBluetooth && snap.bluetoothOn) ...[
+                            Icon(Icons.bluetooth_rounded,
+                                size: cfg.sysIconSizeSp + 2, color: cfg.colorForIcon('bt')),
+                            const SizedBox(width: 3),
+                          ],
+                          if (cfg.showAlarm && snap.alarmSet) ...[
+                            Icon(Icons.alarm_rounded,
+                                size: cfg.sysIconSizeSp + 1, color: cfg.colorForIcon('alarm')),
+                            const SizedBox(width: 3),
+                          ],
+                          if (cfg.showRinger && snap.ringerMode == 1) ...[
+                            Icon(Icons.vibration_rounded,
+                                size: cfg.sysIconSizeSp + 1, color: cfg.colorForIcon('ringer')),
+                            const SizedBox(width: 3),
+                          ],
+                          if (cfg.showHotspot && snap.hotspotOn) ...[
+                            Icon(Icons.wifi_tethering_rounded,
+                                size: cfg.sysIconSizeSp + 1, color: cfg.colorForIcon('hotspot')),
+                            const SizedBox(width: 3),
+                          ],
+                          if (cfg.stickerAsset.isNotEmpty)
+                            Image.asset(
+                              cfg.stickerAsset,
+                              width: cfg.batterySizeDp.toDouble().clamp(18, 36),
+                              height: cfg.batterySizeDp.toDouble().clamp(18, 36),
+                              errorBuilder: (_, _, _) => Icon(
+                                Icons.battery_charging_full_rounded,
+                                size: 20,
+                                color: cfg.pctColorObj,
+                              ),
+                            ),
+                          if (cfg.showPercent) ...[
+                            const SizedBox(width: 3),
+                            Text(
+                              '${snap.batteryPct}%',
+                              style: TextStyle(
+                                color: cfg.pctColorObj,
+                                fontSize: cfg.pctSizeSp.clamp(10, 17),
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                            if (snap.charging)
+                              Icon(Icons.bolt_rounded, size: 13, color: cfg.pctColorObj),
+                          ],
+                        ],
                       ),
-                    ),
-                  ],
-                  const Spacer(),
-                  if (cfg.liveOn)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: Text(
-                        livePack.frames[_liveFrame % livePack.frames.length],
-                        style: TextStyle(fontSize: cfg.liveSizeSp.clamp(12, 22)),
-                      ),
-                    ),
-                  if (cfg.emojiOn)
-                    AnimatedBuilder(
-                      animation: _animController,
-                      builder: (context, child) {
-                        final dy = (!disableMotion && cfg.gentleBounce)
-                            ? math.sin(_animController.value * math.pi) * -2.2
-                            : 0.0;
-                        return Transform.translate(offset: Offset(0, dy), child: child);
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: Text(
-                          _moodEmoji(snap, cfg),
-                          style: TextStyle(fontSize: cfg.emojiSizeSp.clamp(11, 20)),
-                        ),
-                      ),
-                    ),
-                  if (snap.airplane)
-                    Icon(Icons.airplanemode_active_rounded,
-                        size: cfg.sysIconSizeSp + 2, color: cfg.colorForIcon('signal'))
-                  else ...[
-                    if (cfg.showSignal) ...[
-                      Icon(Icons.signal_cellular_alt_rounded,
-                          size: cfg.sysIconSizeSp + 2, color: cfg.colorForIcon('signal')),
-                      const SizedBox(width: 2),
-                      if (snap.netType.isNotEmpty)
-                        Text(
-                          snap.netType,
-                          style: TextStyle(
-                            color: cfg.colorForIcon('signal'),
-                            fontSize: (cfg.sysIconSizeSp - 2).clamp(8, 12),
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      const SizedBox(width: 4),
                     ],
-                    if (cfg.showWifi && snap.wifiOn) ...[
-                      Icon(Icons.wifi_rounded,
-                          size: cfg.sysIconSizeSp + 2, color: cfg.colorForIcon('wifi')),
-                      const SizedBox(width: 4),
-                    ],
-                  ],
-                  if (cfg.showBluetooth && snap.bluetoothOn) ...[
-                    Icon(Icons.bluetooth_rounded,
-                        size: cfg.sysIconSizeSp + 2, color: cfg.colorForIcon('bt')),
-                    const SizedBox(width: 3),
-                  ],
-                  if (cfg.showAlarm && snap.alarmSet) ...[
-                    Icon(Icons.alarm_rounded,
-                        size: cfg.sysIconSizeSp + 1, color: cfg.colorForIcon('alarm')),
-                    const SizedBox(width: 3),
-                  ],
-                  if (cfg.showRinger && snap.ringerMode == 1) ...[
-                    Icon(Icons.vibration_rounded,
-                        size: cfg.sysIconSizeSp + 1, color: cfg.colorForIcon('ringer')),
-                    const SizedBox(width: 3),
-                  ],
-                  if (cfg.showHotspot && snap.hotspotOn) ...[
-                    Icon(Icons.wifi_tethering_rounded,
-                        size: cfg.sysIconSizeSp + 1, color: cfg.colorForIcon('hotspot')),
-                    const SizedBox(width: 3),
-                  ],
-                  if (cfg.stickerAsset.isNotEmpty)
-                    Image.asset(
-                      cfg.stickerAsset,
-                      width: cfg.batterySizeDp.toDouble().clamp(18, 36),
-                      height: cfg.batterySizeDp.toDouble().clamp(18, 36),
-                      errorBuilder: (_, _, _) => Icon(
-                        Icons.battery_charging_full_rounded,
-                        size: 20,
-                        color: cfg.pctColorObj,
-                      ),
-                    ),
-                  if (cfg.showPercent) ...[
-                    const SizedBox(width: 3),
-                    Text(
-                      '${snap.batteryPct}%',
-                      style: TextStyle(
-                        color: cfg.pctColorObj,
-                        fontSize: cfg.pctSizeSp.clamp(10, 17),
-                        fontWeight: FontWeight.w800,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    if (snap.charging)
-                      Icon(Icons.bolt_rounded, size: 13, color: cfg.pctColorObj),
-                  ],
-                ],
+                  ),
+                ),
               ),
             ),
 
