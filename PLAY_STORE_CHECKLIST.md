@@ -1,8 +1,9 @@
 # Google Play Store Release Checklist — Emoji Battery New Styles
 
-## 1. Google AdMob — DONE
-- `android/app/src/main/AndroidManifest.xml` → Live App ID configured (`ca-app-pub-2840730950289723~7035425320`).
-- `lib/core/services/ads_service.dart` → Live Banner, Interstitial, and Rewarded Ad Unit IDs configured.
+## 1. Google AdMob — TEST IDs Active for Closed Testing
+- `android/app/src/main/AndroidManifest.xml` → Official Google Test App ID (`ca-app-pub-3940256099942544~3347511713`).
+- `lib/core/services/ads_service.dart` → Official Google Test Banner, Interstitial, and Rewarded Ad Unit IDs.
+- Swap back to your production AdMob IDs (`pub-2840730950289723`) before launching to Production.
 - `app-ads.txt`: Not needed separately when using the same AdMob account (`pub-2840730950289723`) and same Play Store developer website domain.
 - Register your phone as a **Test Device** inside AdMob → Settings → Test devices before tapping ads during testing.
 

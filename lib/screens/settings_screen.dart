@@ -342,7 +342,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
 
               const SizedBox(height: AppTokens.s20),
               Center(
-                child: Text('Emoji Battery New Styles v1.0.5', style: theme.textTheme.bodySmall),
+                child: Text('Emoji Battery New Styles v1.0.6', style: theme.textTheme.bodySmall),
               ),
             ],
           ),

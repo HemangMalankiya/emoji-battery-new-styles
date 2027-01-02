@@ -26,7 +26,7 @@ android {
     defaultConfig {
         applicationId = "com.voltmood.emojibattery"
         minSdk = 26
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
